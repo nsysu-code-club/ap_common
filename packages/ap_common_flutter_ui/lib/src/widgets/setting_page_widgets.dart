@@ -1,4 +1,5 @@
 import 'package:ap_common_flutter_ui/ap_common_flutter_ui.dart';
+import 'package:ap_common_flutter_ui/src/widgets/grouped_tile_icon.dart';
 import 'package:flutter/material.dart';
 
 /// 設定頁面的 section 標題，可加入 icon。
@@ -100,6 +101,40 @@ class SettingCard extends StatelessWidget {
   }
 }
 
+class _SettingRowIcon extends StatelessWidget {
+  const _SettingRowIcon({required this.icon});
+
+  final IconData icon;
+
+  @override
+  Widget build(BuildContext context) {
+    if (context.findAncestorWidgetOfExactType<AppleGroupedSection>() != null) {
+      return Row(
+        children: <Widget>[
+          GroupedTileIcon(icon: icon),
+          const SizedBox(width: 14),
+        ],
+      );
+    }
+
+    final ColorScheme colors = Theme.of(context).colorScheme;
+    return Row(
+      children: <Widget>[
+        Container(
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(
+            color: colors.primaryContainer.withAlpha(128),
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 20, color: colors.primary),
+        ),
+        const SizedBox(width: 16),
+      ],
+    );
+  }
+}
+
 /// 設定頁面的 Switch 項目，支援 icon。
 /// 對齊 nkust_ap 的 SettingSwitchTile 風格。
 class SettingSwitch extends StatelessWidget {
@@ -128,20 +163,7 @@ class SettingSwitch extends StatelessWidget {
         child: Row(
           children: <Widget>[
             if (icon != null) ...<Widget>[
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer.withAlpha(128),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: 16),
+              _SettingRowIcon(icon: icon!),
             ],
             Expanded(
               child: Column(
@@ -207,20 +229,7 @@ class SettingItem extends StatelessWidget {
         child: Row(
           children: <Widget>[
             if (icon != null) ...<Widget>[
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: colorScheme.primaryContainer.withAlpha(128),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: Icon(
-                  icon,
-                  size: 20,
-                  color: colorScheme.primary,
-                ),
-              ),
-              const SizedBox(width: 16),
+              _SettingRowIcon(icon: icon!),
             ],
             Expanded(
               child: Column(
@@ -611,11 +620,8 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
   @override
   Widget build(BuildContext context) {
     final Color currentColor = _hsvColor.toColor();
-    final String hexCode = currentColor
-        .toARGB32()
-        .toRadixString(16)
-        .substring(2)
-        .toUpperCase();
+    final String hexCode =
+        currentColor.toARGB32().toRadixString(16).substring(2).toUpperCase();
 
     return AlertDialog(
       title: Text(context.ap.pickThemeColor),
@@ -715,5 +721,4 @@ class _ColorPickerDialogState extends State<ColorPickerDialog> {
       ],
     );
   }
-
 }

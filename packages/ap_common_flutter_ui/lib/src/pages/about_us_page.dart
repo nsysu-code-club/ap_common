@@ -203,7 +203,10 @@ class AboutUsPageState extends State<AboutUsPage> {
                                 if (widget.instagramUsername
                                     case final String username?)
                                   IconButton(
-                                    icon: Image.asset(ApImageAssets.instagram),
+                                    icon: Image.asset(
+                                      ApImageAssets.instagram,
+                                      color: iconColor,
+                                    ),
                                     onPressed: () {
                                       PlatformUtil.instance.launchUrl(
                                         'https://ig.me/m/$username',

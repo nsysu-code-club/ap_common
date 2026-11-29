@@ -34,6 +34,8 @@ class ApHomeContent extends StatelessWidget {
     required this.title,
     required this.labels,
     this.subtitle,
+    this.background,
+    this.showAccountName = true,
     this.additionalEntries = const <Widget>[],
     this.dashboardWidgets = const <Widget>[],
     required this.isLogin,
@@ -54,6 +56,10 @@ class ApHomeContent extends StatelessWidget {
 
   final String title;
   final String? subtitle;
+
+  /// Decorative backdrop behind the scrollable home content.
+  final Widget? background;
+  final bool showAccountName;
   final ApHomeContentLabels labels;
   final List<Widget> additionalEntries;
   final List<Widget> dashboardWidgets;
@@ -76,12 +82,15 @@ class ApHomeContent extends StatelessWidget {
   Widget build(BuildContext context) {
     final String? userName = userInfo?.name;
     final String? accountName =
-        (isLogin && userName != null && userName.isNotEmpty) ? userName : null;
+        (showAccountName && isLogin && userName != null && userName.isNotEmpty)
+            ? userName
+            : null;
     final String? resolvedSubtitle = subtitle ?? accountName;
 
     return ApPageScaffold.scrollable(
       title: title,
       subtitle: resolvedSubtitle,
+      background: background,
       isLogin: isLogin,
       userInfo: userInfo,
       displayPicture: displayPicture,

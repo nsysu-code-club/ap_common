@@ -1,6 +1,6 @@
 import 'package:ap_common_flutter_core/ap_common_flutter_core.dart';
 import 'package:ap_common_flutter_ui/src/theme/liquid_glass_theme.dart';
-import 'package:ap_common_flutter_ui/src/widgets/liquid_glass_surface.dart';
+import 'package:ap_common_flutter_ui/src/widgets/grouped_tile_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -101,10 +101,8 @@ class _ProfileAvatarButtonState extends State<ProfileAvatarButton> {
                 child: SizedBox(
                   width: 42,
                   height: 42,
-                  child: LiquidGlassSurface(
-                    borderRadius: BorderRadius.circular(21),
+                  child: Padding(
                     padding: const EdgeInsets.all(4),
-                    showShadow: false,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
@@ -289,9 +287,6 @@ class AppleGroupedTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
-    final Color primary = iconColor ?? theme.colorScheme.primary;
-    final Color badgeBg =
-        iconBackgroundColor ?? primary.withValues(alpha: 0.14);
     final Color onSurface = theme.colorScheme.onSurface;
 
     return Material(
@@ -304,14 +299,10 @@ class AppleGroupedTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: <Widget>[
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: badgeBg,
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, size: 20, color: primary),
+                GroupedTileIcon(
+                  icon: icon,
+                  color: iconColor,
+                  backgroundColor: iconBackgroundColor,
                 ),
                 const SizedBox(width: 14),
                 Expanded(

@@ -30,6 +30,7 @@ export 'src/views/pdf_view.dart';
 export 'src/views/phone_list_view.dart';
 export 'src/widgets/about_info_card.dart';
 export 'src/widgets/ap_drawer.dart';
+export 'src/widgets/ap_landscape_background.dart';
 export 'src/widgets/ap_network_image.dart';
 export 'src/widgets/color_picker_widgets.dart';
 export 'src/widgets/course_edit_sheet.dart';

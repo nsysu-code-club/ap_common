@@ -128,6 +128,7 @@ class ApPageScaffold extends StatelessWidget {
     bool displayPicture = true,
     required VoidCallback onAvatarTap,
     required List<Widget> children,
+    Widget? background,
     Future<void> Function()? onRefresh,
   }) : _page = _ApScrollablePage(
           title: title,
@@ -137,6 +138,7 @@ class ApPageScaffold extends StatelessWidget {
           displayPicture: displayPicture,
           onAvatarTap: onAvatarTap,
           onRefresh: onRefresh,
+          background: background,
           children: children,
         );
 
@@ -172,6 +174,7 @@ class _ApScrollablePage extends StatelessWidget {
     required this.onAvatarTap,
     required this.children,
     this.onRefresh,
+    this.background,
   });
 
   final String title;
@@ -181,11 +184,49 @@ class _ApScrollablePage extends StatelessWidget {
   final bool displayPicture;
   final VoidCallback onAvatarTap;
   final List<Widget> children;
+  final Widget? background;
   final Future<void> Function()? onRefresh;
 
   @override
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
+    final Widget content = Padding(
+      padding: ApAppShell.contentPadding(
+        context,
+        spacing: EdgeInsets.only(
+          top: subtitle != null && subtitle!.isNotEmpty ? 4 : 16,
+          bottom: 16,
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: <Widget>[
+          if (subtitle != null && subtitle!.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+              child: Text(
+                subtitle!,
+                style: theme.textTheme.bodyLarge?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ...children,
+        ],
+      ),
+    );
+    final Widget avatar = SizedBox.square(
+      dimension: 44,
+      child: ProfileAvatarButton(
+        isLogin: isLogin,
+        userInfo: userInfo,
+        displayPicture: displayPicture,
+        onTap: onAvatarTap,
+      ),
+    );
+    const double compactToolbarHeight = kMinInteractiveDimensionCupertino;
+    final bool edgeToEdgeBackground = background != null;
+    final Widget pageContent = AppleContentContainer(child: content);
     Widget scrollView = CupertinoTheme(
       data: CupertinoThemeData(
         brightness: theme.brightness,
@@ -208,68 +249,68 @@ class _ApScrollablePage extends StatelessWidget {
           parent: BouncingScrollPhysics(),
         ),
         slivers: <Widget>[
-          CupertinoSliverNavigationBar(
-            automaticallyImplyLeading: false,
-            automaticallyImplyTitle: false,
-            transitionBetweenRoutes: false,
-            stretch: !MediaQuery.disableAnimationsOf(context),
-            backgroundColor: theme.scaffoldBackgroundColor.withValues(
-              alpha: MediaQuery.highContrastOf(context) ? 1 : 0.8,
-            ),
-            border: null,
-            largeTitle: Text(title),
-            alwaysShowMiddle: false,
-            middle: Align(
-              alignment: Alignment.centerLeft,
-              child: Padding(
-                padding: EdgeInsets.only(
-                  left: Navigator.of(context).canPop() ? 0 : 10,
-                ),
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
+          if (edgeToEdgeBackground)
+            SliverAppBar(
+              pinned: true,
+              automaticallyImplyLeading: false,
+              toolbarHeight: compactToolbarHeight,
+              stretch: true,
+              centerTitle: false,
+              backgroundColor: theme.appBarTheme.backgroundColor ??
+                  theme.scaffoldBackgroundColor,
+              scrolledUnderElevation: 0,
+              titleTextStyle: theme.textTheme.titleMedium?.copyWith(
+                color: theme.colorScheme.onSurface,
+                fontWeight: FontWeight.w600,
               ),
-            ),
-            trailing: SizedBox.square(
-              dimension: 44,
-              child: ProfileAvatarButton(
-                isLogin: isLogin,
-                userInfo: userInfo,
-                displayPicture: displayPicture,
-                onTap: onAvatarTap,
+              title: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis),
+              actions: <Widget>[
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: 16),
+                  child: avatar,
+                ),
+              ],
+            )
+          else
+            CupertinoSliverNavigationBar(
+              automaticallyImplyLeading: false,
+              automaticallyImplyTitle: false,
+              transitionBetweenRoutes: false,
+              stretch: !MediaQuery.disableAnimationsOf(context),
+              backgroundColor: theme.scaffoldBackgroundColor.withValues(
+                alpha: MediaQuery.highContrastOf(context) ? 1 : 0.8,
               ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: AppleContentContainer(
-              child: Padding(
-                padding: ApAppShell.contentPadding(
-                  context,
-                  spacing: EdgeInsets.only(
-                    top: subtitle != null && subtitle!.isNotEmpty ? 4 : 16,
-                    bottom: 16,
+              border: null,
+              largeTitle: Text(title),
+              alwaysShowMiddle: false,
+              middle: Align(
+                alignment: Alignment.centerLeft,
+                child: Padding(
+                  padding: EdgeInsets.only(
+                    left: Navigator.of(context).canPop() ? 0 : 10,
+                  ),
+                  child: Text(
+                    title,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: <Widget>[
-                    if (subtitle != null && subtitle!.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-                        child: Text(
-                          subtitle!,
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
+              ),
+              trailing: avatar,
+            ),
+          SliverToBoxAdapter(
+            child: background == null
+                ? pageContent
+                : Stack(
+                    children: <Widget>[
+                      Positioned.fill(
+                        child: IgnorePointer(
+                          child: ExcludeSemantics(child: background),
                         ),
                       ),
-                    ...children,
-                  ],
-                ),
-              ),
-            ),
+                      SafeArea(top: false, bottom: false, child: pageContent),
+                    ],
+                  ),
           ),
         ],
       ),
@@ -277,10 +318,15 @@ class _ApScrollablePage extends StatelessWidget {
     if (onRefresh != null) {
       scrollView = RefreshIndicator(
         onRefresh: onRefresh!,
+        edgeOffset: edgeToEdgeBackground
+            ? MediaQuery.paddingOf(context).top + compactToolbarHeight
+            : 0,
         child: scrollView,
       );
     }
-    return SafeArea(top: false, bottom: false, child: scrollView);
+    return edgeToEdgeBackground
+        ? scrollView
+        : SafeArea(top: false, bottom: false, child: scrollView);
   }
 }
 
