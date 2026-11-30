@@ -21,9 +21,7 @@ dependencies:
   # Flutter UI Package
   photo_view: ^0.15.0
   barcode_widget: ^2.0.1
-  barcode: ^2.2.1
   pdf: ^3.8.1
-  auto_size_text_pk: ^3.0.0
   flutter_linkify: ^6.0.0
   cupertino_back_gesture: ^0.1.0
   # Flutter Native Plugin

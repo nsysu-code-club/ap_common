@@ -24,9 +24,6 @@ dependencies:
   firebase_remote_config: ^6.3.0
   firebase_performance: ^0.11.2
 
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
 
 
 #dependency_overrides:
