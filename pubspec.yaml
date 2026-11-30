@@ -1,5 +1,5 @@
 name: ap_common_workspace
-repository: https://github.com/abc873693/ap_common
+repository: https://github.com/nsysu-code-club/ap_common
 publish_to: none
 
 environment:

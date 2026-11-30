@@ -1,8 +1,8 @@
 name: ap_common
 description: The school affairs(AP) series shares the engineering kit, rapid development of the school affairs series(AP) app
 version: 1.0.1-dev.14
-homepage: https://github.com/abc873693/ap_common
-repository: https://github.com/abc873693/ap_common/tree/master/packages/ap_common
+homepage: https://github.com/nsysu-code-club/ap_common
+repository: https://github.com/nsysu-code-club/ap_common/tree/master/packages/ap_common
 
 environment:
   sdk: ^3.5.0
