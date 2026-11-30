@@ -1,4 +1,5 @@
 import 'package:ap_common_flutter_ui/ap_common_flutter_ui.dart';
+import 'package:ap_common_flutter_ui/src/widgets/frosted_sheet_surface.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -168,14 +169,7 @@ class SemesterPicker extends StatefulWidget {
               expand: false,
               builder:
                   (BuildContext context, ScrollController scrollController) {
-                return Material(
-                  color: colorScheme.surface,
-                  clipBehavior: Clip.antiAlias,
-                  shape: const RoundedRectangleBorder(
-                    borderRadius: BorderRadius.vertical(
-                      top: Radius.circular(24),
-                    ),
-                  ),
+                return FrostedSheetSurface(
                   child: Column(
                     children: <Widget>[
                       Container(

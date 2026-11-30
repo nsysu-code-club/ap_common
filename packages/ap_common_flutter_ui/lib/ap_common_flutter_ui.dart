@@ -28,6 +28,7 @@ export 'src/utils/toast.dart';
 export 'src/views/notification_list_view.dart';
 export 'src/views/pdf_view.dart';
 export 'src/views/phone_list_view.dart';
+export 'src/widgets/account_sheet.dart';
 export 'src/widgets/about_info_card.dart';
 export 'src/widgets/ap_drawer.dart';
 export 'src/widgets/ap_landscape_background.dart';

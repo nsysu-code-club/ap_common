@@ -1,4 +1,5 @@
 import 'package:ap_common_flutter_ui/ap_common_flutter_ui.dart';
+import 'package:ap_common_flutter_ui/src/widgets/frosted_sheet_surface.dart';
 import 'package:flutter/material.dart';
 
 /// Bottom sheet that lets the user pick from a list of course
@@ -133,14 +134,7 @@ class _CourseSettingsState extends State<CourseSettings> {
       maxChildSize: 0.9,
       expand: false,
       builder: (BuildContext context, ScrollController scrollController) {
-        return Material(
-          color: colorScheme.surface,
-          clipBehavior: Clip.antiAlias,
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(
-              top: Radius.circular(24),
-            ),
-          ),
+        return FrostedSheetSurface(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

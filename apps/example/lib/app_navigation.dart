@@ -15,7 +15,6 @@ import 'package:ap_common_example/pages/study/score_page.dart';
 import 'package:ap_common_example/pages/user_info_page.dart';
 import 'package:ap_common_example/res/assets.dart';
 import 'package:ap_common_example/utils/app_localizations.dart';
-import 'package:ap_common_example/widgets/account_sheet.dart';
 import 'package:ap_common_plugin/ap_common_plugin.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -143,6 +142,8 @@ class _AppNavigationState extends State<AppNavigation> {
     }
     AccountSheet.show(
       context: pageContext,
+      title: pageContext.app.accountSheetTitle,
+      viewProfileHint: pageContext.app.viewProfileHint,
       userInfo: _userInfo,
       displayPicture: _displayPicture,
       onOpenProfile: () {

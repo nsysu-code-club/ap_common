@@ -22,7 +22,7 @@ class LiquidGlassTabItem {
   final bool showBadge;
 }
 
-class LiquidGlassTabBar extends StatelessWidget {
+class LiquidGlassTabBar extends StatefulWidget {
   const LiquidGlassTabBar({
     super.key,
     required this.items,
@@ -35,6 +35,43 @@ class LiquidGlassTabBar extends StatelessWidget {
   final List<LiquidGlassTabItem> items;
   final int currentIndex;
   final ValueChanged<int> onTap;
+
+  @override
+  State<LiquidGlassTabBar> createState() => _LiquidGlassTabBarState();
+}
+
+class _LiquidGlassTabBarState extends State<LiquidGlassTabBar> {
+  static const double barHeight = LiquidGlassTabBar.barHeight;
+
+  double? _dragPosition;
+  double _dragStretch = 0;
+
+  void _updateDrag(
+    double x,
+    double width,
+    TextDirection direction, {
+    double delta = 0,
+  }) {
+    final double fraction = x / width;
+    final double logicalX =
+        direction == TextDirection.ltr ? fraction : 1 - fraction;
+    final int count = widget.items.length;
+    setState(() {
+      _dragPosition = (logicalX * count - 0.5).clamp(0.0, count - 1.0);
+      _dragStretch = (delta.abs() / 16).clamp(0.0, 1.0);
+    });
+  }
+
+  void _cancelDrag() => setState(() => _dragPosition = null);
+
+  void _finishDrag() {
+    final int? index = _dragPosition?.round();
+    _cancelDrag();
+    if (index != null && index != widget.currentIndex) {
+      HapticFeedback.selectionClick();
+      widget.onTap(index);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -67,10 +104,11 @@ class LiquidGlassTabBar extends StatelessWidget {
   Widget _buildCapsuleBar(BuildContext context, LiquidGlassTheme glass) {
     final bool disableAnimations =
         MediaQuery.maybeDisableAnimationsOf(context) ?? false;
-    final int count = items.length;
-    final int safeIndex = currentIndex.clamp(0, count - 1);
-    final double alignX =
-        count <= 1 ? 0.0 : -1.0 + (2.0 * safeIndex / (count - 1));
+    final int count = widget.items.length;
+    final int safeIndex = widget.currentIndex.clamp(0, count - 1);
+    final double position =
+        (_dragPosition ?? safeIndex.toDouble()).clamp(0.0, count - 1.0);
+    final double alignX = -1.0 + (2.0 * position / (count - 1));
 
     return SizedBox(
       height: barHeight,
@@ -78,48 +116,96 @@ class LiquidGlassTabBar extends StatelessWidget {
         showShadow: false,
         borderRadius: BorderRadius.circular(barHeight / 2),
         padding: const EdgeInsets.all(5),
-        child: Stack(
-          children: <Widget>[
-            // Sliding inner Liquid Glass selection lens
-            AnimatedAlign(
-              alignment: Alignment(alignX, 0),
-              duration: disableAnimations
-                  ? Duration.zero
-                  : const Duration(milliseconds: 260),
-              curve: Curves.easeOutCubic,
-              child: FractionallySizedBox(
-                widthFactor: 1 / count,
-                heightFactor: 1.0,
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: glass.activePillColor,
-                    borderRadius: BorderRadius.circular((barHeight - 10) / 2),
-                    border: Border.all(
-                      color: glass.activePillBorderColor,
-                      width: 0.9,
-                    ),
-                  ),
-                ),
+        child: LayoutBuilder(
+          builder: (BuildContext context, BoxConstraints constraints) {
+            final TextDirection direction = Directionality.of(context);
+            return GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onHorizontalDragStart: (DragStartDetails details) => _updateDrag(
+                details.localPosition.dx,
+                constraints.maxWidth,
+                direction,
               ),
-            ),
-            Row(
-              children: <Widget>[
-                for (int i = 0; i < count; i++)
-                  Expanded(
-                    child: _TabBarDestinationButton(
-                      item: items[i],
-                      isSelected: i == safeIndex,
-                      onTap: () {
-                        if (i != safeIndex) {
-                          HapticFeedback.selectionClick();
-                        }
-                        onTap(i);
+              onHorizontalDragUpdate: (DragUpdateDetails details) =>
+                  _updateDrag(
+                details.localPosition.dx,
+                constraints.maxWidth,
+                direction,
+                delta: details.delta.dx,
+              ),
+              onHorizontalDragCancel: _cancelDrag,
+              onHorizontalDragEnd: (_) => _finishDrag(),
+              child: Stack(
+                children: <Widget>[
+                  // Sliding inner Liquid Glass selection lens
+                  AnimatedAlign(
+                    alignment: AlignmentDirectional(alignX, 0),
+                    duration: disableAnimations || _dragPosition != null
+                        ? Duration.zero
+                        : const Duration(milliseconds: 260),
+                    curve: Curves.easeOutCubic,
+                    child: TweenAnimationBuilder<double>(
+                      tween: Tween<double>(
+                        end: disableAnimations || _dragPosition == null
+                            ? 0
+                            : 0.45 + 0.55 * _dragStretch,
+                      ),
+                      duration: disableAnimations
+                          ? Duration.zero
+                          : Duration(
+                              milliseconds: _dragPosition == null ? 380 : 100,
+                            ),
+                      curve: _dragPosition == null
+                          ? Curves.easeOutBack
+                          : Curves.easeOutCubic,
+                      builder: (BuildContext context, double stretch, _) {
+                        final double height =
+                            (barHeight - 10) * (1 - 0.15 * stretch);
+                        return FractionallySizedBox(
+                          widthFactor: (1 + 0.32 * stretch) / count,
+                          child: SizedBox(
+                            height: height,
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                color: glass.activePillColor,
+                                borderRadius: BorderRadius.circular(height / 2),
+                                border: Border.all(
+                                  color: Color.lerp(
+                                    glass.activePillBorderColor,
+                                    glass.borderTopLeftColor,
+                                    stretch.clamp(0.0, 1.0),
+                                  )!,
+                                  width: 0.9 + 0.5 * stretch,
+                                ),
+                              ),
+                            ),
+                          ),
+                        );
                       },
                     ),
                   ),
-              ],
-            ),
-          ],
+                  Row(
+                    children: <Widget>[
+                      for (int i = 0; i < count; i++)
+                        Expanded(
+                          child: _TabBarDestinationButton(
+                            item: widget.items[i],
+                            isSelected: i == safeIndex,
+                            onTap: () {
+                              if (i != safeIndex) {
+                                HapticFeedback.selectionClick();
+                              }
+                              widget.onTap(i);
+                            },
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
         ),
       ),
     );
