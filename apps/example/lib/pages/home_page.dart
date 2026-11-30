@@ -27,7 +27,7 @@ class HomePageState extends State<HomePage> {
   final GlobalKey<HomePageScaffoldState> _homeKey =
       GlobalKey<HomePageScaffoldState>();
 
-  bool get isTablet => MediaQuery.of(context).size.shortestSide > 680;
+  bool get isTablet => MediaQuery.of(context).size.shortestSide >= 680;
 
   HomeState state = HomeState.loading;
 
@@ -71,8 +71,6 @@ class HomePageState extends State<HomePage> {
     _loadCourseData();
     if (PreferenceUtil.instance.getBool(Constants.PREF_AUTO_LOGIN, false)) {
       _login();
-    } else {
-      checkLogin();
     }
     super.initState();
   }
@@ -148,8 +146,7 @@ class HomePageState extends State<HomePage> {
             );
           }
         } else {
-          if (!isTablet) Navigator.of(context).pop();
-          openLoginPage();
+          _openLoginFromDrawer();
         }
       },
       widgets: <Widget>[
@@ -203,8 +200,8 @@ class HomePageState extends State<HomePage> {
             const SimpleHomePage(),
           ),
         ),
-        if (isLogin) ...<Widget>[
-          const DrawerDivider(),
+        const DrawerDivider(),
+        if (isLogin)
           DrawerMenuItem(
             icon: ApIcon.powerSettingsNew,
             title: context.ap.logout,
@@ -213,15 +210,21 @@ class HomePageState extends State<HomePage> {
               await PreferenceUtil.instance
                   .setBool(Constants.PREF_AUTO_LOGIN, false);
               await ApCommonPlugin.clearUserInfoWidget();
-              isLogin = false;
-              userInfo = null;
-              content = null;
               if (!mounted) return;
+              setState(() {
+                isLogin = false;
+                userInfo = null;
+                content = null;
+              });
               if (!isTablet) Navigator.of(context).pop();
-              checkLogin();
             },
+          )
+        else
+          DrawerMenuItem(
+            icon: Icons.login,
+            title: context.ap.login,
+            onTap: _openLoginFromDrawer,
           ),
-        ],
       ],
     );
   }
@@ -258,16 +261,9 @@ class HomePageState extends State<HomePage> {
   }
 
   Future<void> onTabTapped(int index) async {
+    if (index == 0) return;
     if (isLogin) {
       switch (index) {
-        case 0:
-          ApUtils.pushCupertinoStyle(
-            context,
-            aboutPage(
-              context,
-              assetImage: ImageAssets.sectionJiangong,
-            ),
-          );
         case 1:
           ApUtils.pushCupertinoStyle(context, CoursePage());
         case 2:
@@ -407,43 +403,24 @@ class HomePageState extends State<HomePage> {
     _homeKey.currentState!.showBasicHint(text: context.ap.loginSuccess);
   }
 
+  void _openLoginFromDrawer() {
+    if (!isTablet) Navigator.of(context).pop();
+    openLoginPage();
+  }
+
   Future<void> openLoginPage() async {
     final bool? result = await Navigator.of(context).push(
       MaterialPageRoute<bool>(
         builder: (_) => LoginPage(),
       ),
     );
-    checkLogin();
-    if (result ?? false) {
-      _getUserInfo();
-      if (state != HomeState.finish) {
-        _getAnnouncements();
-      }
-      setState(() {
-        isLogin = true;
-      });
-    }
-  }
-
-  Future<void> checkLogin() async {
-    await Future<void>.delayed(const Duration(microseconds: 30));
-    if (isLogin) {
-      _homeKey.currentState!.hideSnackBar();
-    } else {
-      //ignore: use_build_context_synchronously
-      if (!mounted) return;
-      _homeKey.currentState!
-          .showSnackBar(
-            text: context.ap.notLogin,
-            actionText: context.ap.login,
-            onSnackBarTapped: openLoginPage,
-          )!
-          .closed
-          .then(
-        (SnackBarClosedReason reason) {
-          checkLogin();
-        },
-      );
+    if (!mounted || result != true) return;
+    setState(() {
+      isLogin = true;
+    });
+    _getUserInfo();
+    if (state != HomeState.finish) {
+      _getAnnouncements();
     }
   }
 
