@@ -4,8 +4,7 @@ on:
   push:
     tags:
       - '*v*'
-    tags-ignore:
-      - '*v*dev*'
+      - '!*v*dev*'
 
 env:
   flutter_version_file: '.fvmrc'
@@ -14,7 +13,7 @@ jobs:
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
-    if: github.repository == 'abc873693/ap_common'
+    if: github.repository == 'nsysu-code-club/ap_common'
     steps:
       - name: 'Checkout'
         uses: actions/checkout@v4
@@ -54,7 +53,7 @@ jobs:
         uses: actions/checkout@v4
       - name: Create Release
         id: create_release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
