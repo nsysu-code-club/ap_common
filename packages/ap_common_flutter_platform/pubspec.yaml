@@ -1,6 +1,6 @@
 name: ap_common_flutter_platform
 description: "The school affairs(AP) series shares the engineering kit, rapid development of the school affairs series(AP) app"
-version: 1.0.1-dev.15
+version: 1.0.1-dev.16
 homepage: https://github.com/abc873693/ap_common
 repository: https://github.com/abc873693/ap_common/tree/master/packages/ap_common_flutter_platform
 
@@ -36,6 +36,7 @@ dependencies:
   file_saver: ^0.2.12
 
 dev_dependencies:
+  shared_preferences_platform_interface: ^2.4.0
   flutter_test:
     sdk: flutter
   intl: ^0.18.0

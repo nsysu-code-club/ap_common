@@ -1,5 +1,6 @@
 import 'package:ap_common_flutter_ui/ap_common_flutter_ui.dart';
 import 'package:flutter/material.dart';
+import 'package:synchronized/synchronized.dart';
 
 /// 設定頁面的 section 標題，可加入 icon。
 /// 對齊 nkust_ap 的 SettingSectionTitle 風格。
@@ -297,6 +298,54 @@ class SettingInfoItem extends StatelessWidget {
   }
 }
 
+// Serialize the two settings while cancellation and storage are in flight.
+final Lock _notificationCancellation = Lock();
+
+Future<void> _cancelCourseNotifications(
+  BuildContext context, {
+  required String? tag,
+  int? id,
+}) {
+  return _notificationCancellation.synchronized(() async {
+    try {
+      if (id == null) {
+        await NotificationUtil.instance.cancelAll();
+        // Platform-wide cancellation also affects older semesters.
+        final Set<String> tags = <String>{
+          if (tag != null) tag,
+          ...CourseNotifyData.savedTags,
+        };
+        for (final String savedTag in tags) {
+          final CourseNotifyData model = CourseNotifyData.load(savedTag);
+          await model.copyWith(data: const <CourseNotify>[]).save();
+        }
+      } else {
+        final CourseNotifyData current = CourseNotifyData.load(tag);
+        if (!current.data.any((CourseNotify entry) => entry.id == id)) {
+          return;
+        }
+        await NotificationUtil.instance.cancelNotify(id: id);
+        // A dialog may have opened before another cancellation finished.
+        final CourseNotifyData model = CourseNotifyData.load(tag);
+        await model.copyWith(
+          data: <CourseNotify>[
+            for (final CourseNotify entry in model.data)
+              if (entry.id != id) entry,
+          ],
+        ).save();
+      }
+    } catch (_) {
+      if (context.mounted) {
+        UiUtil.instance.showToast(context, context.ap.courseNotifyError);
+      }
+      return;
+    }
+    if (context.mounted) {
+      UiUtil.instance.showToast(context, context.ap.cancelNotifySuccess);
+    }
+  });
+}
+
 class CheckCourseNotifyItem extends StatelessWidget {
   const CheckCourseNotifyItem({super.key, this.tag});
 
@@ -324,17 +373,11 @@ class CheckCourseNotifyItem extends StatelessWidget {
                         '${notify.startTime} ${notify.title}',
                 ],
                 index: -1,
-                onSelected: (int index) {
-                  NotificationUtil.instance.cancelNotify(
-                    id: notifyData.data[index].id,
-                  );
-                  notifyData.data.removeAt(index);
-                  notifyData.save();
-                  UiUtil.instance.showToast(
-                    context,
-                    context.ap.cancelNotifySuccess,
-                  );
-                },
+                onSelected: (int index) => _cancelCourseNotifications(
+                  context,
+                  tag: notifyData.tag,
+                  id: notifyData.data[index].id,
+                ),
               ),
             );
           } else {
@@ -361,13 +404,7 @@ class ClearAllNotifyItem extends StatelessWidget {
       icon: Icons.notifications_off_outlined,
       onTap: () {
         if (NotificationUtil.instance.isSupport) {
-          NotificationUtil.instance.cancelAll();
-          final CourseNotifyData notifyData = tag == null
-              ? CourseNotifyData.loadCurrent()
-              : CourseNotifyData.load(tag);
-          notifyData.data.clear();
-          notifyData.save();
-          UiUtil.instance.showToast(context, context.ap.cancelNotifySuccess);
+          _cancelCourseNotifications(context, tag: tag);
         } else {
           UiUtil.instance.showToast(context, context.ap.platformError);
         }

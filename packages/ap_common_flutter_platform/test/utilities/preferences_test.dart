@@ -2,6 +2,15 @@ import 'package:ap_common_flutter_platform/src/utilities/preferences.dart';
 import 'package:encrypt/encrypt.dart' as encrypt;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_platform_interface.dart';
+
+class _RejectingStore extends InMemorySharedPreferencesStore {
+  _RejectingStore() : super.withData(<String, Object>{'flutter.key': 'old'});
+
+  @override
+  Future<bool> setValue(String valueType, String key, Object value) async =>
+      false;
+}
 
 void main() {
   late ApPreferenceUtil preferenceUtil;
@@ -22,6 +31,16 @@ void main() {
     test('setString and getString', () async {
       await preferenceUtil.setString('key', 'value');
       expect(preferenceUtil.getString('key', ''), 'value');
+    });
+
+    test('a rejected write restores the stored string and reports failure',
+        () async {
+      SharedPreferencesStorePlatform.instance = _RejectingStore();
+      await expectLater(
+        preferenceUtil.setString('key', 'new'),
+        throwsStateError,
+      );
+      expect(preferenceUtil.getString('key', ''), 'old');
     });
 
     test('getString should return default when key not found', () {

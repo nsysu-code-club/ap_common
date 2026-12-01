@@ -30,8 +30,7 @@ abstract class CourseNotifyData with _$CourseNotifyData {
 
   factory CourseNotifyData.load(String? tag) {
     final String rawString = PreferenceUtil.instance.getString(
-      '${ApConstants.packageName}.'
-          'course_notify_data_$tag',
+      '$_keyPrefix$tag',
       '',
     );
     if (rawString == '') {
@@ -47,8 +46,7 @@ abstract class CourseNotifyData with _$CourseNotifyData {
       ApConstants.semesterLatest,
     );
     final String rawString = PreferenceUtil.instance.getString(
-      '${ApConstants.packageName}.'
-          'course_notify_data_$semester',
+      '$_keyPrefix$semester',
       '',
     );
     log('loadCurrent $rawString', name: 'ap_common');
@@ -58,6 +56,14 @@ abstract class CourseNotifyData with _$CourseNotifyData {
       return CourseNotifyData.fromRawJson(rawString).copyWith(tag: semester);
     }
   }
+
+  static const String _keyPrefix =
+      '${ApConstants.packageName}.course_notify_data_';
+
+  static Iterable<String> get savedTags => PreferenceUtil.instance
+      .getKeys()
+      .where((String key) => key.startsWith(_keyPrefix))
+      .map((String key) => key.substring(_keyPrefix.length));
 
   // ignore: constant_identifier_names
   static const int VERSION = 2;
@@ -76,11 +82,10 @@ abstract class CourseNotifyData with _$CourseNotifyData {
     return null;
   }
 
-  void save([String? tag]) {
+  Future<void> save([String? tag]) {
     final String? finalTag = tag ?? this.tag;
-    PreferenceUtil.instance.setString(
-      '${ApConstants.packageName}'
-      '.course_notify_data_$finalTag',
+    return PreferenceUtil.instance.setString(
+      '$_keyPrefix$finalTag',
       toRawJson(),
     );
   }

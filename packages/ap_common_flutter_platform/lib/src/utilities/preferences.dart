@@ -45,7 +45,17 @@ class ApPreferenceUtil extends PreferenceUtil {
 
   @override
   Future<void> setString(String key, String data) async {
-    await prefs?.setString(key, data);
+    final SharedPreferences? store = prefs;
+    if (store == null) return;
+    try {
+      if (!await store.setString(key, data)) {
+        throw StateError('Could not save preference $key');
+      }
+    } catch (_) {
+      // SharedPreferences updates its in-memory cache before the native write.
+      await store.reload();
+      rethrow;
+    }
   }
 
   @override
