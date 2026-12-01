@@ -1,7 +1,7 @@
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:ap_common_flutter_ui/ap_common_flutter_ui.dart';
+import 'package:ap_common_flutter_ui/src/utils/release_notes.dart';
 import 'package:flutter/material.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:sprintf/sprintf.dart';
@@ -105,17 +105,29 @@ class DialogUtils {
     final PackageInfo packageInfo = await PackageInfo.fromPlatform();
     if (!context.mounted) return;
     final ApLocalizations app = context.ap;
-    final int versionDiff =
-        versionInfo.code - int.parse(packageInfo.buildNumber);
-    final String versionName = 'v${versionInfo.code ~/ 10000}.'
+    if (versionInfo.code <= int.parse(packageInfo.buildNumber)) return;
+    final ReleaseNotes? notes = githubRepositoryName == null
+        ? null
+        : await loadReleaseNotes(
+            url: Uri.parse(
+              'https://raw.githubusercontent.com/$githubRepositoryName/'
+              "${githubBranchName ?? 'master'}/changelog.json",
+            ),
+            build: versionInfo.code,
+            locale: app.locale,
+            bundle: DefaultAssetBundle.of(context),
+          );
+    if (!context.mounted) return;
+    final String legacyVersion = 'v${versionInfo.code ~/ 10000}.'
         '${versionInfo.code % 1000 ~/ 100}.'
         '${versionInfo.code % 100}';
-    VersionInfo resolvedVersionInfo = versionInfo;
+    final String versionName =
+        notes?.version == null ? legacyVersion : 'v${notes!.version}';
     String url = '';
     if (Platform.isAndroid) {
       url = 'market://details?id=${packageInfo.packageName}';
     } else if (Platform.isIOS || Platform.isMacOS) {
-      url = 'itms-apps://itunes.apple.com/tw/app/apple-store/$iOSAppId?mt=8';
+      url = 'https://apps.apple.com/app/id$iOSAppId';
     } else if (Platform.isLinux && snapStoreId != null) {
       url = 'https://snapcraft.io/$snapStoreId';
     } else if (Platform.isWindows && windowsPath != null) {
@@ -128,33 +140,14 @@ class DialogUtils {
     } else {
       url = defaultUrl;
     }
-    if (githubRepositoryName != null) {
-      // ignore: always_specify_types
-      final Response response = await Dio().get(
-        sprintf(
-          'https://raw.githubusercontent.com/%s/%s/changelog.json',
-          <String>[
-            githubRepositoryName,
-            githubBranchName ?? 'master',
-          ],
-        ),
-        options: Options(responseType: ResponseType.plain),
-      );
-      final Map<String, dynamic> json =
-          jsonDecode(response.data as String) as Map<String, dynamic>;
-      final Map<String, dynamic> versionMap =
-          json['${versionInfo.code}'] as Map<String, dynamic>;
-      final Object? localeContent = versionMap[app.locale];
-      final String content = switch (localeContent) {
-        final List<dynamic> list => list.map((Object? e) => '• $e').join('\n'),
-        final String s => s,
-        _ => versionInfo.content,
-      };
-      resolvedVersionInfo = versionInfo.copyWith(content: content);
-    }
-    if (!context.mounted) return;
+    // A release build number can differ from the public version (e.g. 20106).
+    final String displayVersion =
+        githubRepositoryName != null && notes?.version == null
+            ? '#${versionInfo.code}'
+            : versionName;
+    final String description = notes?.content ?? versionInfo.content.trim();
     final String versionContent =
-        '${'\n$versionName\n'}${resolvedVersionInfo.content}';
+        description.isEmpty ? displayVersion : '$displayVersion\n$description';
     final String updateContent = app.updateContent(arg1: appName);
     final RichText contentWidget = RichText(
       textAlign: TextAlign.center,
@@ -173,37 +166,31 @@ class DialogUtils {
         ],
       ),
     );
-    if (versionDiff > 0) {
-      if (resolvedVersionInfo.isForceUpdate) {
-        //ignore: use_build_context_synchronously
-        if (!context.mounted) return;
-        showDialog(
-          context: context,
-          barrierDismissible: false,
-          builder: (BuildContext context) => PopScope(
-            canPop: false,
-            child: DefaultDialog(
-              title: app.updateTitle,
-              actionText: app.update,
-              contentWidget: contentWidget,
-              actionFunction: () => PlatformUtil.instance.launchUrl(url),
-            ),
-          ),
-        );
-      } else {
-        //ignore: use_build_context_synchronously
-        if (!context.mounted) return;
-        showDialog(
-          context: context,
-          builder: (BuildContext context) => YesNoDialog(
+    if (versionInfo.isForceUpdate) {
+      showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (BuildContext context) => PopScope(
+          canPop: false,
+          child: DefaultDialog(
             title: app.updateTitle,
+            actionText: app.update,
             contentWidget: contentWidget,
-            leftActionText: app.skip,
-            rightActionText: app.update,
-            rightActionFunction: () => PlatformUtil.instance.launchUrl(url),
+            actionFunction: () => PlatformUtil.instance.launchUrl(url),
           ),
-        );
-      }
+        ),
+      );
+    } else {
+      showDialog(
+        context: context,
+        builder: (BuildContext context) => YesNoDialog(
+          title: app.updateTitle,
+          contentWidget: contentWidget,
+          leftActionText: app.skip,
+          rightActionText: app.update,
+          rightActionFunction: () => PlatformUtil.instance.launchUrl(url),
+        ),
+      );
     }
   }
 }
