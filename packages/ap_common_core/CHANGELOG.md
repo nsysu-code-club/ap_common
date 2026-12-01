@@ -1,3 +1,7 @@
+## 1.0.1-dev.13
+
+- CourseNotifyData.save() now returns a Future so callers can wait for reminder changes to reach storage. CourseNotifyData.savedTags lists semesters with saved reminders.
+
 ## 1.0.1-dev.12
 
  - **REFACTOR**(core): convert static methods to factory constructors in CustomCourseData. ([9b67706e](https://github.com/abc873693/ap_common/commit/9b67706ef4e562cb765d5e7de7e8d46dbe3da096))

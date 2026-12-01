@@ -1,3 +1,8 @@
+## 1.1.0-dev.16
+
+- Cancel course reminders by ID and persist the updated list before confirming success. Clearing all reminders also clears saved reminders for earlier semesters.
+- Keep the update button available when remote release notes are missing or unreadable. The update dialog can use bundled notes and accepts both string and list entries.
+
 ## 1.1.0-dev.15
 
  - **REFACTOR**: fix lint warnings and replace debugPrint with log. ([67cec8cc](https://github.com/abc873693/ap_common/commit/67cec8cc05e0f5623ef510621787b077f1bf6b3e))

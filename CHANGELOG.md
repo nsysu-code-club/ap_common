@@ -3,6 +3,19 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## Unreleased
+
+- Course reminder settings now wait for cancellation and storage to finish before confirming success.
+- Push registration can recover when APNs or FCM is temporarily unavailable.
+- The update dialog keeps the update action available when release notes cannot be loaded.
+
+Package changelogs
+
+- [ap_common_core 1.0.1-dev.13](packages/ap_common_core/CHANGELOG.md)
+- [ap_common_firebase 1.0.1-dev.16](packages/ap_common_firebase/CHANGELOG.md)
+- [ap_common_flutter_platform 1.0.1-dev.16](packages/ap_common_flutter_platform/CHANGELOG.md)
+- [ap_common_flutter_ui 1.1.0-dev.16](packages/ap_common_flutter_ui/CHANGELOG.md)
+
 ## 2026-08-12
 
 ### Changes

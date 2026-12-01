@@ -1,3 +1,7 @@
+## 1.0.1-dev.16
+
+- Push registration waits for an APNs token on Apple devices and retries transient FCM failures when connectivity returns. Apps can use onTokenChanged to receive the initial token and later updates.
+
 ## 1.0.1-dev.15
 
  - **REFACTOR**: fix lint warnings and replace debugPrint with log. ([67cec8cc](https://github.com/abc873693/ap_common/commit/67cec8cc05e0f5623ef510621787b077f1bf6b3e))

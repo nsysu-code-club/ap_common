@@ -1,3 +1,7 @@
+## 1.0.1-dev.16
+
+- When SharedPreferences rejects a string write, reload its cache and report the failure to the caller.
+
 ## 1.0.1-dev.15
 
  - **REFACTOR**(platform): 以 gal 取代 photo_manager 進行圖片儲存 ([#166](https://github.com/abc873693/ap_common/issues/166)). ([ecbf7072](https://github.com/abc873693/ap_common/commit/ecbf7072188ab6dcc6ce9ba60302e4fcff8f5534))
