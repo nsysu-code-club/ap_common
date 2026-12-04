@@ -27,7 +27,7 @@ class HomePageState extends State<HomePage> {
   final GlobalKey<HomePageScaffoldState> _homeKey =
       GlobalKey<HomePageScaffoldState>();
 
-  bool get isTablet => MediaQuery.of(context).size.shortestSide > 680;
+  bool get isTablet => MediaQuery.of(context).size.shortestSide >= 680;
 
   HomeState state = HomeState.loading;
 
@@ -41,6 +41,7 @@ class HomePageState extends State<HomePage> {
   bool displayPicture = true;
   bool isStudyExpanded = false;
 
+  int _profileRequest = 0;
   UserInfo? userInfo;
   CourseData? courseData;
 
@@ -67,19 +68,12 @@ class HomePageState extends State<HomePage> {
 
   @override
   void initState() {
+    super.initState();
     _getAnnouncements();
     _loadCourseData();
     if (PreferenceUtil.instance.getBool(Constants.PREF_AUTO_LOGIN, false)) {
       _login();
-    } else {
-      checkLogin();
     }
-    super.initState();
-  }
-
-  @override
-  void dispose() {
-    super.dispose();
   }
 
   @override
@@ -103,7 +97,7 @@ class HomePageState extends State<HomePage> {
         ),
       ],
       content: content,
-      drawer: _buildDrawer(),
+      drawer: Builder(builder: _buildDrawer),
       dashboardWidgets: _buildDashboardWidgets(),
       onImageTapped: (Announcement announcement) {
         ApUtils.pushCupertinoStyle(
@@ -129,7 +123,7 @@ class HomePageState extends State<HomePage> {
     );
   }
 
-  Widget _buildDrawer() {
+  Widget _buildDrawer(BuildContext drawerContext) {
     final ColorScheme colorScheme = Theme.of(context).colorScheme;
 
     return ApDrawer(
@@ -148,8 +142,7 @@ class HomePageState extends State<HomePage> {
             );
           }
         } else {
-          if (!isTablet) Navigator.of(context).pop();
-          openLoginPage();
+          _openLoginFromDrawer();
         }
       },
       widgets: <Widget>[
@@ -203,25 +196,33 @@ class HomePageState extends State<HomePage> {
             const SimpleHomePage(),
           ),
         ),
-        if (isLogin) ...<Widget>[
-          const DrawerDivider(),
+        const DrawerDivider(),
+        if (isLogin)
           DrawerMenuItem(
             icon: ApIcon.powerSettingsNew,
             title: context.ap.logout,
             iconColor: colorScheme.error,
             onTap: () async {
-              await PreferenceUtil.instance
-                  .setBool(Constants.PREF_AUTO_LOGIN, false);
-              await ApCommonPlugin.clearUserInfoWidget();
-              isLogin = false;
-              userInfo = null;
-              content = null;
-              if (!mounted) return;
-              if (!isTablet) Navigator.of(context).pop();
-              checkLogin();
+              _profileRequest++;
+              setState(() {
+                isLogin = false;
+                userInfo = null;
+                content = null;
+              });
+              Scaffold.of(drawerContext).closeDrawer();
+              await Future.wait(<Future<void>>[
+                PreferenceUtil.instance
+                    .setBool(Constants.PREF_AUTO_LOGIN, false),
+                ApCommonPlugin.clearUserInfoWidget(),
+              ]);
             },
+          )
+        else
+          DrawerMenuItem(
+            icon: Icons.login,
+            title: context.ap.login,
+            onTap: _openLoginFromDrawer,
           ),
-        ],
       ],
     );
   }
@@ -258,16 +259,9 @@ class HomePageState extends State<HomePage> {
   }
 
   Future<void> onTabTapped(int index) async {
+    if (index == 0) return;
     if (isLogin) {
       switch (index) {
-        case 0:
-          ApUtils.pushCupertinoStyle(
-            context,
-            aboutPage(
-              context,
-              assetImage: ImageAssets.sectionJiangong,
-            ),
-          );
         case 1:
           ApUtils.pushCupertinoStyle(context, CoursePage());
         case 2:
@@ -316,9 +310,7 @@ class HomePageState extends State<HomePage> {
 
   Widget _buildEmptyScheduleCard() {
     return EmptyScheduleCard(
-      message: isLogin
-          ? context.ap.courseEmpty
-          : context.ap.notLogin,
+      message: isLogin ? context.ap.courseEmpty : context.ap.notLogin,
       onTap: () {
         if (isLogin) {
           ApUtils.pushCupertinoStyle(context, CoursePage());
@@ -331,6 +323,7 @@ class HomePageState extends State<HomePage> {
 
   Future<void> _loadCourseData() async {
     final String rawString = await rootBundle.loadString(FileAssets.courses);
+    if (!mounted) return;
     setState(() {
       courseData = CourseData.fromRawJson(rawString);
     });
@@ -339,6 +332,7 @@ class HomePageState extends State<HomePage> {
   Future<void> _getAnnouncements() async {
     final ApiResult<List<Announcement>> result =
         await AnnouncementHelper.instance.getAnnouncements(tags: <String>[]);
+    if (!mounted) return;
     switch (result) {
       case ApiSuccess<List<Announcement>>(:final List<Announcement> data):
         announcements = data;
@@ -356,55 +350,48 @@ class HomePageState extends State<HomePage> {
   }
 
   Future<void> _getUserInfo() async {
+    final int request = ++_profileRequest;
     final String rawString = await rootBundle.loadString(FileAssets.userInfo);
-    final UserInfo userInfo = UserInfo.fromRawJson(rawString);
-    setState(() {
-      this.userInfo = userInfo;
-    });
-    await ApCommonPlugin.updateUserInfoWidget(userInfo);
-    if (PreferenceUtil.instance.getBool(Constants.PREF_DISPLAY_PICTURE, true)) {
-      _getUserPicture();
-    }
-  }
+    if (!mounted || request != _profileRequest) return;
+    final UserInfo profile = UserInfo.fromRawJson(rawString);
+    setState(() => userInfo = profile);
+    await ApCommonPlugin.updateUserInfoWidget(profile);
 
-  Future<void> _getUserPicture() async {
+    final String? pictureUrl = profile.pictureUrl;
+    if (!mounted ||
+        request != _profileRequest ||
+        pictureUrl == null ||
+        !PreferenceUtil.instance
+            .getBool(Constants.PREF_DISPLAY_PICTURE, true)) {
+      return;
+    }
     try {
-      if (userInfo?.pictureUrl == null) return;
-      final http.Response response =
-          await http.get(Uri.parse(userInfo!.pictureUrl!));
-      if (!response.body.contains('html')) {
-        if (mounted) {
-          setState(() {
-            userInfo = userInfo!.copyWith(pictureBytes: response.bodyBytes);
-          });
-        }
-//        CacheUtils.savePictureData(response.bodyBytes);
+      final http.Response response = await http.get(Uri.parse(pictureUrl));
+      if (!mounted || request != _profileRequest) return;
+      if (response.statusCode == 200 &&
+          response.bodyBytes.isNotEmpty &&
+          response.headers['content-type']?.startsWith('image/') == true) {
+        setState(() {
+          userInfo = profile.copyWith(pictureBytes: response.bodyBytes);
+        });
       }
-    } catch (e) {
-      rethrow;
+    } on Exception {
+      // Keep the profile and default avatar when the picture is unavailable.
     }
   }
 
   Future<void> _login() async {
     await Future<void>.delayed(const Duration(microseconds: 30));
-    // var username = PreferenceUtil.instance.getString(
-    //   Constants.PREF_USERNAME,
-    //   '',
-    // );
-    // ignore: lines_longer_than_80_chars
-    // var password = PreferenceUtil.instance.getStringSecurity(
-    //   Constants.PREF_PASSWORD,
-    //   '',
-    // );
-    //to login
-    isLogin = true;
+    if (!mounted) return;
+    setState(() => isLogin = true);
     PreferenceUtil.instance.setBool(Constants.PREF_IS_OFFLINE_LOGIN, false);
     _getUserInfo();
-    if (state != HomeState.finish) {
-      _getAnnouncements();
-    }
-    if (!mounted) return;
-    _homeKey.currentState!.showBasicHint(text: context.ap.loginSuccess);
+    _homeKey.currentState?.showBasicHint(text: context.ap.loginSuccess);
+  }
+
+  void _openLoginFromDrawer() {
+    if (!isTablet) Navigator.of(context).pop();
+    openLoginPage();
   }
 
   Future<void> openLoginPage() async {
@@ -413,37 +400,13 @@ class HomePageState extends State<HomePage> {
         builder: (_) => LoginPage(),
       ),
     );
-    checkLogin();
-    if (result ?? false) {
-      _getUserInfo();
-      if (state != HomeState.finish) {
-        _getAnnouncements();
-      }
-      setState(() {
-        isLogin = true;
-      });
-    }
-  }
-
-  Future<void> checkLogin() async {
-    await Future<void>.delayed(const Duration(microseconds: 30));
-    if (isLogin) {
-      _homeKey.currentState!.hideSnackBar();
-    } else {
-      //ignore: use_build_context_synchronously
-      if (!mounted) return;
-      _homeKey.currentState!
-          .showSnackBar(
-            text: context.ap.notLogin,
-            actionText: context.ap.login,
-            onSnackBarTapped: openLoginPage,
-          )!
-          .closed
-          .then(
-        (SnackBarClosedReason reason) {
-          checkLogin();
-        },
-      );
+    if (!mounted || result != true) return;
+    setState(() {
+      isLogin = true;
+    });
+    _getUserInfo();
+    if (state != HomeState.finish && state != HomeState.loading) {
+      _getAnnouncements();
     }
   }
 
