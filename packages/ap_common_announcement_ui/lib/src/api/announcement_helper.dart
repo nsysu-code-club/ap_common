@@ -70,7 +70,8 @@ class AnnouncementHelper {
 
   static AnnouncementHelper? _instance;
 
-  static String host = 'nkust.taki.dog';
+  /// Announcement Worker. Apps may override it with [reInstance].
+  static String host = 'ap.nsysu.club';
   static String tag = 'ap';
 
   late Dio dio;

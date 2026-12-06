@@ -737,8 +737,8 @@ class ApLocalizations with BaseTranslations<AppLocale, ApLocalizations> {
 	/// en: 'This feature offer students and clubs a space to post information. Email($arg1) provided by school is required to use this feature. '
 	String newsRuleDescription1({required Object arg1}) => 'This feature offer students and clubs a space to post information. \nEmail(${arg1}) provided by school is required to use this feature.\n';
 
-	/// en: '1. Upload the image to imgur. Image format must be JPEG. Size less than 100KB is recommended. 2. Title is recommended to be the name of the event; however, don't make it too long. 3. Fill in your event official website. 4. Complete the description field of this event. 5. This event MUST be Non-profit. '
-	String get newsRuleDescription2 => '1. Upload the image to imgur. Image format must be JPEG. Size less than 100KB is recommended.\n2. Title is recommended to be the name of the event; however, don\'t make it too long. \n3. Fill in your event official website.\n4. Complete the description field of this event. \n5. This event MUST be Non-profit.\n\n';
+	/// en: '1. Upload the image to ImgBB. Image format must be JPEG. Size less than 100KB is recommended. 2. Title is recommended to be the name of the event; however, don't make it too long. 3. Fill in your event official website. 4. Complete the description field of this event. 5. This event MUST be Non-profit. '
+	String get newsRuleDescription2 => '1. Upload the image to ImgBB. Image format must be JPEG. Size less than 100KB is recommended.\n2. Title is recommended to be the name of the event; however, don\'t make it too long. \n3. Fill in your event official website.\n4. Complete the description field of this event. \n5. This event MUST be Non-profit.\n\n';
 
 	/// en: 'The AP team reserves the right of final modification.'
 	String get newsRuleDescription3 => 'The AP team reserves the right of final modification.';
@@ -1133,11 +1133,11 @@ class ApLocalizations with BaseTranslations<AppLocale, ApLocalizations> {
 	/// en: 'Password'
 	String get password => 'Password';
 
-	/// en: 'To reduce server load, image will be uploaded to Imgur.'
-	String get imgurUploadDescription => 'To reduce server load,\nimage will be uploaded to Imgur.';
+	/// en: 'To reduce server load, image will be uploaded to ImgBB.'
+	String get imgurUploadDescription => 'To reduce server load,\nimage will be uploaded to ImgBB.';
 
-	/// en: 'Pick one and upload it to Imgur.'
-	String get pickAndUploadToImgur => 'Pick one and upload it to Imgur.';
+	/// en: 'Pick one and upload it to ImgBB.'
+	String get pickAndUploadToImgur => 'Pick one and upload it to ImgBB.';
 
 	/// en: 'Uploading'
 	String get uploading => 'Uploading';
@@ -1683,7 +1683,7 @@ extension on ApLocalizations {
 			'contactFansPage' => 'Contact us',
 			'newsRuleTitle' => 'Post Policy',
 			'newsRuleDescription1' => ({required Object arg1}) => 'This feature offer students and clubs a space to post information. \nEmail(${arg1}) provided by school is required to use this feature.\n',
-			'newsRuleDescription2' => '1. Upload the image to imgur. Image format must be JPEG. Size less than 100KB is recommended.\n2. Title is recommended to be the name of the event; however, don\'t make it too long. \n3. Fill in your event official website.\n4. Complete the description field of this event. \n5. This event MUST be Non-profit.\n\n',
+			'newsRuleDescription2' => '1. Upload the image to ImgBB. Image format must be JPEG. Size less than 100KB is recommended.\n2. Title is recommended to be the name of the event; however, don\'t make it too long. \n3. Fill in your event official website.\n4. Complete the description field of this event. \n5. This event MUST be Non-profit.\n\n',
 			'newsRuleDescription3' => 'The AP team reserves the right of final modification.',
 			'theme' => 'Theme',
 			'systemTheme' => 'System Theme',
@@ -1815,8 +1815,8 @@ extension on ApLocalizations {
 			'onlyShowNotReview' => 'Not been reviewed',
 			'account' => 'Account',
 			'password' => 'Password',
-			'imgurUploadDescription' => 'To reduce server load,\nimage will be uploaded to Imgur.',
-			'pickAndUploadToImgur' => 'Pick one and upload it to Imgur.',
+			'imgurUploadDescription' => 'To reduce server load,\nimage will be uploaded to ImgBB.',
+			'pickAndUploadToImgur' => 'Pick one and upload it to ImgBB.',
 			'uploading' => 'Uploading',
 			'imagePreview' => 'Image Preview',
 			'notSupportImageType' => 'Image format is no supported.',

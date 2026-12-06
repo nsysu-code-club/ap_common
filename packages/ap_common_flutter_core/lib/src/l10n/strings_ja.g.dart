@@ -271,7 +271,7 @@ class ApLocalizationsJa extends ApLocalizations with BaseTranslations<AppLocale,
 	@override String get contactFansPage => 'お問い合わせ';
 	@override String get newsRuleTitle => 'お知らせ掲載ルール';
 	@override String newsRuleDescription1({required Object arg1}) => '本システムはサークルや学生が学校関連情報を掲載するためのものです。\n学校ドメイン(${arg1})のサードパーティ認証アカウントでログインが必要です。\n';
-	@override String get newsRuleDescription2 => '1. 画像はImgurにアップロードしてください。JPEG形式で圧縮済みのファイルを使用し、100KB以下を推奨します。\n2. タイトルはイベント名にし、長すぎないようにしてください。\n3. イベントのURLリンクを記入してください。\n4. 内容の説明を記入してください（100文字以内推奨）。\n5. 非営利活動である必要があります。\n';
+	@override String get newsRuleDescription2 => '1. 画像はImgBBにアップロードしてください。JPEG形式で圧縮済みのファイルを使用し、100KB以下を推奨します。\n2. タイトルはイベント名にし、長すぎないようにしてください。\n3. イベントのURLリンクを記入してください。\n4. 内容の説明を記入してください（100文字以内推奨）。\n5. 非営利活動である必要があります。\n';
 	@override String get newsRuleDescription3 => 'APチームは最終修正権を有します。';
 	@override String get theme => 'テーマ';
 	@override String get systemTheme => 'システムテーマ';
@@ -403,8 +403,8 @@ class ApLocalizationsJa extends ApLocalizations with BaseTranslations<AppLocale,
 	@override String get onlyShowNotReview => '未審査のみ表示';
 	@override String get account => 'アカウント';
 	@override String get password => 'パスワード';
-	@override String get imgurUploadDescription => 'サーバー負荷軽減のため\n画像はImgurに公開アップロードされます';
-	@override String get pickAndUploadToImgur => '選択してImgurにアップロード';
+	@override String get imgurUploadDescription => 'サーバー負荷軽減のため\n画像はImgBBに公開アップロードされます';
+	@override String get pickAndUploadToImgur => '選択してImgBBにアップロード';
 	@override String get uploading => 'アップロード中';
 	@override String get imagePreview => '画像プレビュー';
 	@override String get notSupportImageType => 'この画像形式はサポートされていません';
@@ -744,7 +744,7 @@ extension on ApLocalizationsJa {
 			'contactFansPage' => 'お問い合わせ',
 			'newsRuleTitle' => 'お知らせ掲載ルール',
 			'newsRuleDescription1' => ({required Object arg1}) => '本システムはサークルや学生が学校関連情報を掲載するためのものです。\n学校ドメイン(${arg1})のサードパーティ認証アカウントでログインが必要です。\n',
-			'newsRuleDescription2' => '1. 画像はImgurにアップロードしてください。JPEG形式で圧縮済みのファイルを使用し、100KB以下を推奨します。\n2. タイトルはイベント名にし、長すぎないようにしてください。\n3. イベントのURLリンクを記入してください。\n4. 内容の説明を記入してください（100文字以内推奨）。\n5. 非営利活動である必要があります。\n',
+			'newsRuleDescription2' => '1. 画像はImgBBにアップロードしてください。JPEG形式で圧縮済みのファイルを使用し、100KB以下を推奨します。\n2. タイトルはイベント名にし、長すぎないようにしてください。\n3. イベントのURLリンクを記入してください。\n4. 内容の説明を記入してください（100文字以内推奨）。\n5. 非営利活動である必要があります。\n',
 			'newsRuleDescription3' => 'APチームは最終修正権を有します。',
 			'theme' => 'テーマ',
 			'systemTheme' => 'システムテーマ',
@@ -876,8 +876,8 @@ extension on ApLocalizationsJa {
 			'onlyShowNotReview' => '未審査のみ表示',
 			'account' => 'アカウント',
 			'password' => 'パスワード',
-			'imgurUploadDescription' => 'サーバー負荷軽減のため\n画像はImgurに公開アップロードされます',
-			'pickAndUploadToImgur' => '選択してImgurにアップロード',
+			'imgurUploadDescription' => 'サーバー負荷軽減のため\n画像はImgBBに公開アップロードされます',
+			'pickAndUploadToImgur' => '選択してImgBBにアップロード',
 			'uploading' => 'アップロード中',
 			'imagePreview' => '画像プレビュー',
 			'notSupportImageType' => 'この画像形式はサポートされていません',

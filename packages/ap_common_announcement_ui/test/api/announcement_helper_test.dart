@@ -601,7 +601,7 @@ void main() {
       );
 
       // Reset for other tests
-      AnnouncementHelper.reInstance(host: 'nkust.taki.dog', tag: 'ap');
+      AnnouncementHelper.reInstance(host: 'ap.nsysu.club', tag: 'ap');
     });
 
     test('reInstance keeps locale, session and callbacks', () {
@@ -622,7 +622,7 @@ void main() {
       expect(next.loginType, AnnouncementLoginType.apple);
       expect(next.refreshGoogleIdToken, refresh);
 
-      AnnouncementHelper.reInstance(host: 'nkust.taki.dog', tag: 'ap');
+      AnnouncementHelper.reInstance(host: 'ap.nsysu.club', tag: 'ap');
     });
 
     test('setLocale sends a locale header', () {
