@@ -1,6 +1,9 @@
 import 'dart:convert';
+import 'dart:typed_data';
+import 'dart:ui' show Locale;
 
 import 'package:ap_common_announcement_ui/src/api/announcement_helper.dart';
+import 'package:ap_common_core/injector.dart';
 import 'package:ap_common_flutter_core/ap_common_flutter_core.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http_mock_adapter/http_mock_adapter.dart';
@@ -52,7 +55,17 @@ final Map<String, dynamic> _singleAnnouncementResponse = <String, dynamic>{
   },
 };
 
+/// Accepts the writes [AnnouncementLoginData.save] makes after a re-login.
+class _WriteOnlyPreferences implements PreferenceUtil {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
+}
+
 void main() {
+  setUpAll(() {
+    injector.registerSingleton<PreferenceUtil>(_WriteOnlyPreferences.new);
+  });
+
   late AnnouncementHelper helper;
   late DioAdapter dioAdapter;
 
@@ -64,72 +77,6 @@ void main() {
   // ---------------------------------------------------------------------------
   // Auth
   // ---------------------------------------------------------------------------
-
-  group('login', () {
-    test('returns ApiSuccess with login data on 200', () async {
-      dioAdapter.onPost(
-        '/login',
-        (MockServer server) => server.reply(200, _loginResponse),
-        data: Matchers.any,
-      );
-
-      final ApiResult<AnnouncementLoginData> result = await helper.login(
-        username: 'admin',
-        password: 'pass',
-      );
-
-      expect(result, isA<ApiSuccess<AnnouncementLoginData>>());
-      final AnnouncementLoginData data =
-          (result as ApiSuccess<AnnouncementLoginData>).data;
-      expect(data.key, _testJwt);
-      expect(helper.username, 'admin');
-      expect(helper.password, 'pass');
-      expect(helper.loginType, AnnouncementLoginType.normal);
-      expect(
-        helper.dio.options.headers['Authorization'],
-        'Bearer $_testJwt',
-      );
-    });
-
-    test('returns ApiError on 401', () async {
-      dioAdapter.onPost(
-        '/login',
-        (MockServer server) => server.reply(401, 'Invalid credentials'),
-        data: Matchers.any,
-      );
-
-      final ApiResult<AnnouncementLoginData> result = await helper.login(
-        username: 'wrong',
-        password: 'wrong',
-      );
-
-      expect(result, isA<ApiError<AnnouncementLoginData>>());
-      final ApiError<AnnouncementLoginData> error =
-          result as ApiError<AnnouncementLoginData>;
-      expect(error.response.statusCode, 401);
-    });
-
-    test('returns ApiFailure on network error', () async {
-      dioAdapter.onPost(
-        '/login',
-        (MockServer server) => server.throws(
-          0,
-          DioException(
-            requestOptions: RequestOptions(path: '/login'),
-            type: DioExceptionType.connectionTimeout,
-          ),
-        ),
-        data: Matchers.any,
-      );
-
-      final ApiResult<AnnouncementLoginData> result = await helper.login(
-        username: 'admin',
-        password: 'pass',
-      );
-
-      expect(result, isA<ApiFailure<AnnouncementLoginData>>());
-    });
-  });
 
   group('googleLogin', () {
     test('returns ApiSuccess and sets loginType to google', () async {
@@ -630,14 +577,17 @@ void main() {
       );
     });
 
-    test('clearSetting nullifies username and password', () {
-      helper.username = 'user';
-      helper.password = 'pass';
+    test('clearSetting drops the stored session', () {
+      helper
+        ..code = 'id-token'
+        ..loginType = AnnouncementLoginType.google
+        ..setAuthorization('my-token');
 
       helper.clearSetting();
 
-      expect(helper.username, isNull);
-      expect(helper.password, isNull);
+      expect(helper.code, isNull);
+      expect(helper.loginType, AnnouncementLoginType.normal);
+      expect(helper.dio.options.headers['Authorization'], isNull);
     });
 
     test('reInstance creates new instance with updated host and tag', () {
@@ -652,6 +602,189 @@ void main() {
 
       // Reset for other tests
       AnnouncementHelper.reInstance(host: 'nkust.taki.dog', tag: 'ap');
+    });
+
+    test('reInstance keeps locale, session and callbacks', () {
+      Future<String?> refresh() async => 'fresh';
+      AnnouncementHelper.instance
+        ..setLocale(const Locale('zh'))
+        ..setAuthorization('kept')
+        ..fcmToken = 'fcm'
+        ..loginType = AnnouncementLoginType.apple
+        ..refreshGoogleIdToken = refresh;
+
+      AnnouncementHelper.reInstance(host: 'ap.example.test');
+      final AnnouncementHelper next = AnnouncementHelper.instance;
+
+      expect(next.dio.options.headers['locale'], 'zh');
+      expect(next.dio.options.headers['Authorization'], 'Bearer kept');
+      expect(next.fcmToken, 'fcm');
+      expect(next.loginType, AnnouncementLoginType.apple);
+      expect(next.refreshGoogleIdToken, refresh);
+
+      AnnouncementHelper.reInstance(host: 'nkust.taki.dog', tag: 'ap');
+    });
+
+    test('setLocale sends a locale header', () {
+      helper.setLocale(const Locale('zh'));
+      expect(helper.dio.options.headers['locale'], 'zh');
+      helper.setLocale(const Locale('ja'));
+      expect(helper.dio.options.headers['locale'], 'en');
+      expect(
+        helper.dio.options.headers.containsKey('lapplicationocale'),
+        isFalse,
+      );
+    });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Worker API v2
+  // ---------------------------------------------------------------------------
+
+  group('api version', () {
+    test('every request carries X-AP-API-Version: 2', () {
+      expect(AnnouncementHelper.apiVersion, 2);
+      expect(helper.dio.options.headers['X-AP-API-Version'], '2');
+    });
+
+    test('maps UNSUPPORTED_API_VERSION to an ApiError with the message',
+        () async {
+      dioAdapter.onGet(
+        '/announcements',
+        (MockServer server) => server.reply(400, <String, dynamic>{
+          'error': <String, dynamic>{
+            'code': 'UNSUPPORTED_API_VERSION',
+            'message': 'Unsupported X-AP-API-Version.',
+          },
+        }),
+      );
+
+      final ApiResult<List<Announcement>> result =
+          await helper.getAllAnnouncements();
+
+      expect(result, isA<ApiError<List<Announcement>>>());
+      expect(
+        (result as ApiError<List<Announcement>>).response.message,
+        'Unsupported X-AP-API-Version.',
+      );
+    });
+  });
+
+  group('sign-in errors', () {
+    test('surfaces the Worker message for a 409 account conflict', () async {
+      dioAdapter.onPost(
+        '/oauth2/google/token',
+        (MockServer server) => server.reply(409, <String, dynamic>{
+          'error': <String, dynamic>{
+            'code': 'CONFLICT',
+            'message': 'Existing account needs a provider identity mapping',
+          },
+        }),
+        data: Matchers.any,
+      );
+
+      final ApiResult<AnnouncementLoginData> result =
+          await helper.googleLogin(idToken: 'token');
+
+      expect(result, isA<ApiError<AnnouncementLoginData>>());
+      final GeneralResponse response =
+          (result as ApiError<AnnouncementLoginData>).response;
+      expect(response.statusCode, 409);
+      expect(response.message, contains('identity mapping'));
+    });
+
+    test('reLogin uses a refreshed Google token', () async {
+      String? sent;
+      dioAdapter.onPost(
+        '/oauth2/google/token',
+        (MockServer server) => server.reply(200, _loginResponse),
+        data: Matchers.any,
+      );
+      helper.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (RequestOptions options, RequestInterceptorHandler h) {
+            sent = (options.data as Map<String, dynamic>)['token'] as String?;
+            h.next(options);
+          },
+        ),
+      );
+      helper
+        ..loginType = AnnouncementLoginType.google
+        ..code = 'expired'
+        ..refreshGoogleIdToken = () async => 'fresh';
+
+      final ApiResult<bool> result = await helper.reLogin();
+
+      expect(result, isA<ApiSuccess<bool>>());
+      expect(sent, 'fresh');
+    });
+
+    test('deprecated login still compiles and fails cleanly', () async {
+      dioAdapter.onPost(
+        '/login',
+        (MockServer server) => server.reply(404, <String, dynamic>{
+          'error': <String, dynamic>{'code': 'NOT_FOUND', 'message': 'x'},
+        }),
+        data: Matchers.any,
+      );
+      // ignore: deprecated_member_use_from_same_package
+      final ApiResult<AnnouncementLoginData> result = await helper.login(
+        username: 'u',
+        password: 'p',
+      );
+      expect(result, isNot(isA<ApiSuccess<AnnouncementLoginData>>()));
+    });
+
+    test('reLogin refuses the removed username/password type', () async {
+      helper.loginType = AnnouncementLoginType.normal;
+      final ApiResult<bool> result = await helper.reLogin();
+      expect(result, isA<ApiError<bool>>());
+    });
+  });
+
+  group('uploadImage', () {
+    test('posts the bytes to /images and returns the Worker URL', () async {
+      const String url = 'https://ap.example.test/ap/images/abc.png';
+      dioAdapter.onPost(
+        '/images',
+        (MockServer server) => server.reply(201, <String, dynamic>{
+          'url': url,
+          'sha256': 'abc',
+        }),
+        data: Matchers.any,
+      );
+
+      final ApiResult<String> result = await helper.uploadImage(
+        file: XFile.fromData(
+          Uint8List.fromList(<int>[1, 2, 3]),
+          name: 'cover.png',
+        ),
+      );
+
+      expect(result, isA<ApiSuccess<String>>());
+      expect((result as ApiSuccess<String>).data, url);
+    });
+
+    test('returns the Worker message when the image is rejected', () async {
+      dioAdapter.onPost(
+        '/images',
+        (MockServer server) => server.reply(413, <String, dynamic>{
+          'error': <String, dynamic>{
+            'code': 'IMAGE_TOO_LARGE',
+            'message': 'Image exceeds 8 MiB.',
+          },
+        }),
+        data: Matchers.any,
+      );
+
+      final ApiResult<String> result = await helper.uploadImage(
+        file: XFile.fromData(Uint8List(4), name: 'big.png'),
+      );
+
+      expect(result, isA<ApiError<String>>());
+      final GeneralResponse response = (result as ApiError<String>).response;
+      expect(response.statusCode, 413);
+      expect(response.message, 'Image exceeds 8 MiB.');
     });
   });
 }

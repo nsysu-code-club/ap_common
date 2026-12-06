@@ -24,6 +24,8 @@ class AnnouncementHomePage extends StatefulWidget {
     this.loginDescriptionWidget,
     this.reviewDescriptionWidget,
     this.organizationDomain,
+    @Deprecated('Username/password sign-in was removed; this has no effect. '
+        'Will be removed in 2.0.')
     this.enableNormalLogin = false,
     this.fcmToken,
   });
@@ -31,6 +33,10 @@ class AnnouncementHomePage extends StatefulWidget {
   final Widget? loginDescriptionWidget;
   final Widget? reviewDescriptionWidget;
   final String? organizationDomain;
+
+  /// No effect: the sign-in form now offers Google and Apple only.
+  @Deprecated('Username/password sign-in was removed; this has no effect. '
+      'Will be removed in 2.0.')
   final bool enableNormalLogin;
 
   /// FCM token for push notification when application is
@@ -40,16 +46,12 @@ class AnnouncementHomePage extends StatefulWidget {
   static const String routerName = '/announcement';
 
   @override
-  _AnnouncementHomePageState createState() =>
-      _AnnouncementHomePageState();
+  _AnnouncementHomePageState createState() => _AnnouncementHomePageState();
 }
 
 class _AnnouncementHomePageState extends State<AnnouncementHomePage>
     with SingleTickerProviderStateMixin {
-  final TextEditingController _username = TextEditingController();
-  final TextEditingController _password = TextEditingController();
-  final TextEditingController _reviewDescription =
-      TextEditingController();
+  final TextEditingController _reviewDescription = TextEditingController();
 
   AnnouncementLoginData? loginData;
 
@@ -67,9 +69,6 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
   /// 'pending' uses a separate bool
   _ReviewFilter _reviewFilter = _ReviewFilter.all;
 
-  FocusNode? usernameFocusNode;
-  FocusNode? passwordFocusNode;
-
   TabController? _tabController;
 
   final GoogleSignIn _googleSignIn = GoogleSignIn(
@@ -79,16 +78,13 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
   bool get _isLoggedIn => loginData != null;
 
   bool get _isAdmin =>
-      loginData?.level != null &&
-      loginData!.level != PermissionLevel.user;
+      loginData?.level != null && loginData!.level != PermissionLevel.user;
 
   String _reviewStateText(bool? reviewStatus) {
     if (reviewStatus == null) {
       return context.ap.waitingForReview;
     }
-    return reviewStatus
-        ? context.ap.reviewApproval
-        : context.ap.reviewReject;
+    return reviewStatus ? context.ap.reviewApproval : context.ap.reviewReject;
   }
 
   @override
@@ -230,15 +226,12 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
   ) {
     final List<Announcement> filtered = switch (_reviewFilter) {
       _ReviewFilter.all => apps,
-      _ReviewFilter.pending => apps
-          .where((Announcement a) => a.reviewStatus == null)
-          .toList(),
-      _ReviewFilter.approved => apps
-          .where((Announcement a) => a.reviewStatus == true)
-          .toList(),
-      _ReviewFilter.rejected => apps
-          .where((Announcement a) => a.reviewStatus == false)
-          .toList(),
+      _ReviewFilter.pending =>
+        apps.where((Announcement a) => a.reviewStatus == null).toList(),
+      _ReviewFilter.approved =>
+        apps.where((Announcement a) => a.reviewStatus == true).toList(),
+      _ReviewFilter.rejected =>
+        apps.where((Announcement a) => a.reviewStatus == false).toList(),
     };
 
     return ListView.builder(
@@ -351,20 +344,17 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
               _ReviewFilter.all => filtered,
               _ReviewFilter.pending => filtered
                   .where(
-                    (Announcement a) =>
-                        a.reviewStatus == null,
+                    (Announcement a) => a.reviewStatus == null,
                   )
                   .toList(),
               _ReviewFilter.approved => filtered
                   .where(
-                    (Announcement a) =>
-                        a.reviewStatus == true,
+                    (Announcement a) => a.reviewStatus == true,
                   )
                   .toList(),
               _ReviewFilter.rejected => filtered
                   .where(
-                    (Announcement a) =>
-                        a.reviewStatus == false,
+                    (Announcement a) => a.reviewStatus == false,
                   )
                   .toList(),
             };
@@ -373,16 +363,13 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
           if (showTagFilter && _selectedTag != null) {
             filtered = filtered
                 .where(
-                  (Announcement a) =>
-                      a.tags?.contains(_selectedTag) ??
-                      false,
+                  (Announcement a) => a.tags?.contains(_selectedTag) ?? false,
                 )
                 .toList();
           }
 
           final bool hasHeader =
-              (showTagFilter && _tagsCount.isNotEmpty) ||
-                  showReviewFilter;
+              (showTagFilter && _tagsCount.isNotEmpty) || showReviewFilter;
           final int headerCount = hasHeader ? 1 : 0;
 
           if (filtered.isEmpty && !hasHeader) {
@@ -403,8 +390,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
                       _buildReviewFilterChips(
                         colorScheme,
                       ),
-                    if (showTagFilter &&
-                        _tagsCount.isNotEmpty)
+                    if (showTagFilter && _tagsCount.isNotEmpty)
                       _buildTagFilterChips(colorScheme),
                   ],
                 );
@@ -427,44 +413,34 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         scrollDirection: Axis.horizontal,
         child: Row(
           children: <Widget>[
-            for (final _ReviewFilter filter
-                in _ReviewFilter.values)
+            for (final _ReviewFilter filter in _ReviewFilter.values)
               Padding(
                 padding: const EdgeInsets.only(right: 8),
                 child: FilterChip(
                   label: Text(
                     switch (filter) {
                       _ReviewFilter.all => context.ap.all,
-                      _ReviewFilter.pending =>
-                        context.ap.waitingForReview,
-                      _ReviewFilter.approved =>
-                        context.ap.reviewApproval,
-                      _ReviewFilter.rejected =>
-                        context.ap.reviewReject,
+                      _ReviewFilter.pending => context.ap.waitingForReview,
+                      _ReviewFilter.approved => context.ap.reviewApproval,
+                      _ReviewFilter.rejected => context.ap.reviewReject,
                     },
                     style: const TextStyle(fontSize: 12),
                   ),
                   avatar: Icon(
                     switch (filter) {
                       _ReviewFilter.all => null,
-                      _ReviewFilter.pending =>
-                        Icons.schedule,
-                      _ReviewFilter.approved =>
-                        Icons.check_circle_outline,
-                      _ReviewFilter.rejected =>
-                        Icons.cancel_outlined,
+                      _ReviewFilter.pending => Icons.schedule,
+                      _ReviewFilter.approved => Icons.check_circle_outline,
+                      _ReviewFilter.rejected => Icons.cancel_outlined,
                     },
                     size: 16,
                   ),
                   selected: _reviewFilter == filter,
                   selectedColor: switch (filter) {
                     _ReviewFilter.all => null,
-                    _ReviewFilter.pending =>
-                      colorScheme.tertiary.withAlpha(51),
-                    _ReviewFilter.approved =>
-                      colorScheme.primary.withAlpha(51),
-                    _ReviewFilter.rejected =>
-                      colorScheme.error.withAlpha(51),
+                    _ReviewFilter.pending => colorScheme.tertiary.withAlpha(51),
+                    _ReviewFilter.approved => colorScheme.primary.withAlpha(51),
+                    _ReviewFilter.rejected => colorScheme.error.withAlpha(51),
                   },
                   onSelected: (_) {
                     setState(
@@ -481,12 +457,11 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
   }
 
   Widget _buildTagFilterChips(ColorScheme colorScheme) {
-    final List<MapEntry<String, int>> sorted =
-        _tagsCount.entries.toList()
-          ..sort(
-            (MapEntry<String, int> a, MapEntry<String, int> b) =>
-                b.value.compareTo(a.value),
-          );
+    final List<MapEntry<String, int>> sorted = _tagsCount.entries.toList()
+      ..sort(
+        (MapEntry<String, int> a, MapEntry<String, int> b) =>
+            b.value.compareTo(a.value),
+      );
 
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -522,9 +497,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
                   onSelected: (_) {
                     setState(() {
                       _selectedTag =
-                          _selectedTag == entry.key
-                              ? null
-                              : entry.key;
+                          _selectedTag == entry.key ? null : entry.key;
                     });
                   },
                   showCheckmark: false,
@@ -571,8 +544,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
                   // Content
                   Expanded(
                     child: Column(
-                      crossAxisAlignment:
-                          CrossAxisAlignment.start,
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: <Widget>[
                         Text(
                           item.title,
@@ -584,15 +556,13 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                        if (item.description
-                            .isNotEmpty) ...<Widget>[
+                        if (item.description.isNotEmpty) ...<Widget>[
                           const SizedBox(height: 4),
                           Text(
                             item.description,
                             style: TextStyle(
                               fontSize: 13,
-                              color: colorScheme
-                                  .onSurfaceVariant,
+                              color: colorScheme.onSurfaceVariant,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -603,20 +573,17 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
                           spacing: 6,
                           runSpacing: 4,
                           children: <Widget>[
-                            if (dataType ==
-                                _DataType.application)
+                            if (dataType == _DataType.application)
                               _buildReviewStatusBadge(
                                 colorScheme,
                                 item.reviewStatus,
                               ),
-                            if (item.applicant != null &&
-                                _isAdmin)
+                            if (item.applicant != null && _isAdmin)
                               _buildApplicantBadge(
                                 colorScheme,
                                 item.applicant!,
                               ),
-                            for (final String? tag
-                                in item.tags ?? <String>[])
+                            for (final String? tag in item.tags ?? <String>[])
                               if (tag != null)
                                 _buildTagBadge(
                                   colorScheme,
@@ -631,8 +598,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
                   if (item.imgUrl.isNotEmpty) ...<Widget>[
                     const SizedBox(width: 12),
                     ClipRRect(
-                      borderRadius:
-                          BorderRadius.circular(8),
+                      borderRadius: BorderRadius.circular(8),
                       child: SizedBox(
                         width: 72,
                         height: 72,
@@ -706,9 +672,8 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
     final Color bgColor = isBanned
         ? colorScheme.errorContainer.withAlpha(128)
         : colorScheme.secondaryContainer.withAlpha(128);
-    final Color fgColor = isBanned
-        ? colorScheme.error
-        : colorScheme.onSecondaryContainer;
+    final Color fgColor =
+        isBanned ? colorScheme.error : colorScheme.onSecondaryContainer;
 
     return GestureDetector(
       onTap: () {
@@ -735,9 +700,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
             Icon(
-              isBanned
-                  ? Icons.person_off_outlined
-                  : Icons.person_outline,
+              isBanned ? Icons.person_off_outlined : Icons.person_outline,
               size: 12,
               color: fgColor,
             ),
@@ -897,55 +860,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
                   ),
                   textAlign: TextAlign.center,
                 ),
-            if (widget.enableNormalLogin) ...<Widget>[
-              const SizedBox(height: 16),
-              TextField(
-                controller: _username,
-                textInputAction: TextInputAction.next,
-                focusNode: usernameFocusNode,
-                onSubmitted: (String text) {
-                  usernameFocusNode?.unfocus();
-                  FocusScope.of(context)
-                      .requestFocus(passwordFocusNode);
-                },
-                decoration: InputDecoration(
-                  labelText: context.ap.account,
-                ),
-              ),
-              const SizedBox(height: 8),
-              TextField(
-                textInputAction: TextInputAction.send,
-                controller: _password,
-                focusNode: passwordFocusNode,
-                onSubmitted: (String text) {
-                  passwordFocusNode?.unfocus();
-                  _login(AnnouncementLoginType.normal);
-                },
-                obscureText: true,
-                decoration: InputDecoration(
-                  labelText: context.ap.password,
-                ),
-              ),
-              const SizedBox(height: 24),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton(
-                  style: FilledButton.styleFrom(
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: () =>
-                      _login(AnnouncementLoginType.normal),
-                  child: Text(context.ap.login),
-                ),
-              ),
-            ],
-            SizedBox(
-              height: widget.enableNormalLogin ? 12.0 : 24.0,
-            ),
+            const SizedBox(height: 24),
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
@@ -956,28 +871,24 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
                   ),
                   side: BorderSide(color: colorScheme.outline),
                 ),
-                onPressed: () =>
-                    _login(AnnouncementLoginType.google),
+                onPressed: () => _login(AnnouncementLoginType.google),
                 icon: const Icon(Icons.login),
                 label: const Text('Sign In with Google'),
               ),
             ),
-            if (!kIsWeb &&
-                (Platform.isIOS || Platform.isMacOS)) ...<Widget>[
+            if (!kIsWeb && (Platform.isIOS || Platform.isMacOS)) ...<Widget>[
               const SizedBox(height: 12),
               SizedBox(
                 width: double.infinity,
                 child: OutlinedButton.icon(
                   style: OutlinedButton.styleFrom(
-                    padding:
-                        const EdgeInsets.symmetric(vertical: 14),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(12),
                     ),
                     side: BorderSide(color: colorScheme.outline),
                   ),
-                  onPressed: () =>
-                      _login(AnnouncementLoginType.apple),
+                  onPressed: () => _login(AnnouncementLoginType.apple),
                   icon: const Icon(Icons.apple),
                   label: const Text('Sign In with Apple'),
                 ),
@@ -1004,8 +915,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         rightActionText: context.ap.back,
         leftActionFunction: () async {
           final ApiResult<Response<dynamic>> result =
-              await AnnouncementHelper.instance
-                  .deleteAnnouncement(data: item);
+              await AnnouncementHelper.instance.deleteAnnouncement(data: item);
           _handleResult(result, () {
             _getAnnouncements();
           });
@@ -1032,8 +942,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         ),
         actions: <Widget>[
           TextButton(
-            onPressed: () =>
-                Navigator.of(context, rootNavigator: true).pop(),
+            onPressed: () => Navigator.of(context, rootNavigator: true).pop(),
             child: Text(context.ap.back),
           ),
           FilledButton(
@@ -1041,14 +950,12 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
               Navigator.of(context, rootNavigator: true).pop();
               final ApiResult<Response<dynamic>> result;
               if (isApprove) {
-                result = await AnnouncementHelper.instance
-                    .approveApplication(
+                result = await AnnouncementHelper.instance.approveApplication(
                   applicationId: item.applicationId,
                   reviewDescription: _reviewDescription.text,
                 );
               } else {
-                result = await AnnouncementHelper.instance
-                    .rejectApplication(
+                result = await AnnouncementHelper.instance.rejectApplication(
                   applicationId: item.applicationId,
                   reviewDescription: _reviewDescription.text,
                 );
@@ -1061,10 +968,8 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
             style: isApprove
                 ? null
                 : FilledButton.styleFrom(
-                    backgroundColor:
-                        Theme.of(context).colorScheme.error,
-                    foregroundColor:
-                        Theme.of(context).colorScheme.onError,
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Theme.of(context).colorScheme.onError,
                   ),
             child: Text(
               isApprove ? context.ap.approve : context.ap.reject,
@@ -1088,8 +993,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
           mode: mode,
           announcement: announcement,
           blackList: _blackListSet,
-          applicationDescriptionWidget:
-              widget.reviewDescriptionWidget,
+          applicationDescriptionWidget: widget.reviewDescriptionWidget,
           organizationDomain: widget.organizationDomain,
         ),
       ),
@@ -1107,8 +1011,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
     VoidCallback onSuccess,
   ) {
     if (result.isSuccess) {
-      UiUtil.instance
-          .showToast(context, context.ap.updateSuccess);
+      UiUtil.instance.showToast(context, context.ap.updateSuccess);
       onSuccess();
     } else {
       result.showErrorToast(context);
@@ -1116,8 +1019,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
   }
 
   Future<void> _logout() async {
-    if (AnnouncementHelper.instance.loginType ==
-        AnnouncementLoginType.google) {
+    if (AnnouncementHelper.instance.loginType == AnnouncementLoginType.google) {
       await _googleSignIn.signOut();
     }
     _tabController?.dispose();
@@ -1128,10 +1030,8 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         false,
       );
       loginData = null;
-      announcementState =
-          const DataLoading<List<Announcement>>();
-      applicationState =
-          const DataLoading<List<Announcement>>();
+      announcementState = const DataLoading<List<Announcement>>();
+      applicationState = const DataLoading<List<Announcement>>();
     });
   }
 
@@ -1139,8 +1039,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
     final ApiResult<List<String>> result =
         await AnnouncementHelper.instance.getBlackList();
     if (!mounted) return;
-    if (result
-        case ApiSuccess<List<String>>(:final List<String> data)) {
+    if (result case ApiSuccess<List<String>>(:final List<String> data)) {
       setState(() {
         _blackListSet = data.toSet();
       });
@@ -1165,8 +1064,8 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
     if (!mounted) return;
     switch (result) {
       case ApiSuccess<List<Announcement>>(
-            :final List<Announcement> data,
-          ):
+          :final List<Announcement> data,
+        ):
         setState(() {
           announcementState = data.isEmpty
               ? const DataEmpty<List<Announcement>>()
@@ -1176,8 +1075,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
       case ApiFailure<List<Announcement>>():
         result.showErrorToast(context);
         setState(() {
-          announcementState =
-              const DataError<List<Announcement>>();
+          announcementState = const DataError<List<Announcement>>();
         });
     }
   }
@@ -1188,8 +1086,8 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
     if (!mounted) return;
     switch (result) {
       case ApiSuccess<List<Announcement>>(
-            :final List<Announcement> data,
-          ):
+          :final List<Announcement> data,
+        ):
         setState(() {
           applicationState = data.isEmpty
               ? const DataEmpty<List<Announcement>>()
@@ -1199,8 +1097,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
       case ApiFailure<List<Announcement>>():
         result.showErrorToast(context);
         setState(() {
-          applicationState =
-              const DataError<List<Announcement>>();
+          applicationState = const DataError<List<Announcement>>();
         });
     }
   }
@@ -1209,15 +1106,9 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
     if (widget.fcmToken != null) {
       AnnouncementHelper.instance.fcmToken = widget.fcmToken;
     }
-    final bool isLogin = PreferenceUtil.instance
-        .getBool(ApConstants.announcementIsLogin, false);
-    _username.text = PreferenceUtil.instance
-        .getString(ApConstants.announcementUsername, '');
-    _password.text =
-        PreferenceUtil.instance.getStringSecurity(
-      ApConstants.announcementPassword,
-      '',
-    );
+    final bool isLogin =
+        PreferenceUtil.instance.getBool(ApConstants.announcementIsLogin, false);
+    AnnouncementHelper.instance.refreshGoogleIdToken = _refreshGoogleIdToken;
     if (isLogin) {
       loginData = AnnouncementLoginData.load();
       if (kDebugMode) {
@@ -1232,10 +1123,18 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
       if (loginData?.isExpired ?? true) {
         final int index = PreferenceUtil.instance
             .getInt(ApConstants.announcementLoginType, 0);
-        _login(AnnouncementLoginType.values[index]);
+        final AnnouncementLoginType type =
+            index >= 0 && index < AnnouncementLoginType.values.length
+                ? AnnouncementLoginType.values[index]
+                : AnnouncementLoginType.normal;
+        if (type == AnnouncementLoginType.normal) {
+          // Username/password sign-in was removed; ask for Google or Apple.
+          _logout();
+        } else {
+          _login(type);
+        }
       } else {
-        AnnouncementHelper.instance
-            .setAuthorization(loginData!.key);
+        AnnouncementHelper.instance.setAuthorization(loginData!.key);
         setState(() {
           if (_isAdmin) {
             _getAnnouncements();
@@ -1246,20 +1145,21 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         });
       }
     } else {
-      usernameFocusNode = FocusNode();
-      passwordFocusNode = FocusNode();
       setState(() {});
     }
   }
 
-  Future<void> _login(AnnouncementLoginType loginType) async {
-    if (loginType == AnnouncementLoginType.normal &&
-        (_username.text.isEmpty || _password.text.isEmpty)) {
-      UiUtil.instance
-          .showToast(context, context.ap.doNotEmpty);
-      return;
+  /// Google ID tokens expire after about an hour; get a fresh one silently.
+  Future<String?> _refreshGoogleIdToken() async {
+    try {
+      final GoogleSignInAccount? account = await _googleSignIn.signInSilently();
+      return (await account?.authentication)?.idToken;
+    } catch (_) {
+      return null;
     }
+  }
 
+  Future<void> _login(AnnouncementLoginType loginType) async {
     final bool isNotLogin = !PreferenceUtil.instance
         .getBool(ApConstants.announcementIsLogin, false);
     if (isNotLogin) {
@@ -1288,18 +1188,14 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
 
     switch (loginType) {
       case AnnouncementLoginType.normal:
-        PreferenceUtil.instance.setString(
-          ApConstants.announcementUsername,
-          _username.text,
-        );
-        result = await AnnouncementHelper.instance.login(
-          username: _username.text,
-          password: _password.text,
-        );
+        // Username/password sign-in was removed.
+        if (isNotLogin && mounted) {
+          Navigator.of(context, rootNavigator: true).pop();
+        }
+        return;
       case AnnouncementLoginType.google:
         try {
-          final bool isSignIn =
-              await _googleSignIn.isSignedIn();
+          final bool isSignIn = await _googleSignIn.isSignedIn();
           final GoogleSignInAccount? data = isSignIn
               ? await _googleSignIn.signInSilently()
               : await _googleSignIn.signIn();
@@ -1307,8 +1203,8 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
             final GoogleSignInAuthentication authentication =
                 await data.authentication;
             idToken = authentication.idToken;
-            result = await AnnouncementHelper.instance
-                .googleLogin(idToken: idToken);
+            result =
+                await AnnouncementHelper.instance.googleLogin(idToken: idToken);
           } else if (isNotLogin) {
             if (!mounted) return;
             Navigator.of(context, rootNavigator: true).pop();
@@ -1335,8 +1231,8 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
             ],
           );
           idToken = credential.identityToken;
-          result = await AnnouncementHelper.instance
-              .appleLogin(idToken: idToken!);
+          result =
+              await AnnouncementHelper.instance.appleLogin(idToken: idToken!);
         } catch (e, s) {
           if (!mounted) return;
           UiUtil.instance.showToast(
@@ -1356,29 +1252,20 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
 
     switch (result) {
       case ApiSuccess<AnnouncementLoginData>(
-            :final AnnouncementLoginData data,
-          ):
+          :final AnnouncementLoginData data,
+        ):
         loginData = data;
         loginData!.save();
         if (kDebugMode) log(data.key);
         if (isNotLogin) {
           Navigator.of(context, rootNavigator: true).pop();
         }
-        if (loginType == AnnouncementLoginType.normal) {
-          PreferenceUtil.instance.setStringSecurity(
-            ApConstants.announcementPassword,
-            _password.text,
-          );
-        } else {
-          PreferenceUtil.instance.setStringSecurity(
-            ApConstants.announcementIdToken,
-            idToken!,
-          );
-        }
-        UiUtil.instance
-            .showToast(context, context.ap.loginSuccess);
-        PreferenceUtil.instance
-            .setBool(ApConstants.announcementIsLogin, true);
+        PreferenceUtil.instance.setStringSecurity(
+          ApConstants.announcementIdToken,
+          idToken!,
+        );
+        UiUtil.instance.showToast(context, context.ap.loginSuccess);
+        PreferenceUtil.instance.setBool(ApConstants.announcementIsLogin, true);
         PreferenceUtil.instance.setInt(
           ApConstants.announcementLoginType,
           loginType.index,
@@ -1393,25 +1280,22 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
           _getApplications();
         });
       case ApiError<AnnouncementLoginData>(
-            :final GeneralResponse response,
-          ):
+          :final GeneralResponse response,
+        ):
         if (isNotLogin) {
           Navigator.of(context, rootNavigator: true).pop();
         }
-        UiUtil.instance
-            .showToast(context, response.message);
+        UiUtil.instance.showToast(context, response.message);
       case ApiFailure<AnnouncementLoginData>(
-            :final DioException exception,
-          ):
+          :final DioException exception,
+        ):
         if (isNotLogin) {
           Navigator.of(context, rootNavigator: true).pop();
         }
-        if (exception.i18nMessage
-            case final String message?) {
+        if (exception.i18nMessage case final String message?) {
           UiUtil.instance.showToast(context, message);
         }
-        if (exception.type ==
-                DioExceptionType.badResponse &&
+        if (exception.type == DioExceptionType.badResponse &&
             exception.response!.statusCode == 403) {
           if (loginType == AnnouncementLoginType.google) {
             await _googleSignIn.signOut();
