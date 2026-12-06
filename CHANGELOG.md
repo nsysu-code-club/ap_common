@@ -3,6 +3,62 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## 2026-12-06
+
+### Changes
+
+---
+
+Packages with breaking changes:
+
+ - There are no breaking changes in this release.
+
+Packages with other changes:
+
+ - [`ap_common` - `v1.1.0`](#ap_common---v110)
+ - [`ap_common_announcement_ui` - `v1.1.0`](#ap_common_announcement_ui---v110)
+ - [`ap_common_core` - `v1.1.0`](#ap_common_core---v110)
+ - [`ap_common_firebase` - `v1.1.0`](#ap_common_firebase---v110)
+ - [`ap_common_flutter_core` - `v1.1.0`](#ap_common_flutter_core---v110)
+ - [`ap_common_flutter_platform` - `v1.1.0`](#ap_common_flutter_platform---v110)
+ - [`ap_common_flutter_ui` - `v1.1.0`](#ap_common_flutter_ui---v110)
+ - [`ap_common_plugin` - `v1.1.0`](#ap_common_plugin---v110)
+
+---
+
+#### `ap_common` - `v1.1.0`
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
+#### `ap_common_announcement_ui` - `v1.1.0`
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
+#### `ap_common_core` - `v1.1.0`
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
+#### `ap_common_firebase` - `v1.1.0`
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
+#### `ap_common_flutter_core` - `v1.1.0`
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
+#### `ap_common_flutter_platform` - `v1.1.0`
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
+#### `ap_common_flutter_ui` - `v1.1.0`
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
+#### `ap_common_plugin` - `v1.1.0`
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
+
 ## 2026-08-12
 
 ### Changes

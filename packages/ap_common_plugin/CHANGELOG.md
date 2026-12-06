@@ -1,3 +1,7 @@
+## 1.1.0
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
 ## 1.0.1-dev.14
 
  - **REFACTOR**(plugin): migrate Android widget to kotlinx.serialization and Jetpack Glance. ([a712b2cd](https://github.com/abc873693/ap_common/commit/a712b2cd4cd9a595a138322173cfd91140f181e6))

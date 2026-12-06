@@ -1,3 +1,7 @@
+## 1.1.0
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
 ## 1.0.1-dev.15
 
  - **REFACTOR**: fix lint warnings and replace debugPrint with log. ([67cec8cc](https://github.com/abc873693/ap_common/commit/67cec8cc05e0f5623ef510621787b077f1bf6b3e))

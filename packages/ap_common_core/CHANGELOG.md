@@ -1,3 +1,7 @@
+## 1.1.0
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
 ## 1.0.1-dev.12
 
  - **REFACTOR**(core): convert static methods to factory constructors in CustomCourseData. ([9b67706e](https://github.com/abc873693/ap_common/commit/9b67706ef4e562cb765d5e7de7e8d46dbe3da096))

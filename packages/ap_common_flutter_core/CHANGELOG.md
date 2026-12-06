@@ -1,3 +1,7 @@
+## 1.1.0
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
 ## 1.1.0-dev.15
 
  - **REFACTOR**(l10n): address code review feedback. ([7c7b84e0](https://github.com/abc873693/ap_common/commit/7c7b84e08be6352a3e50d427ce792834c0435a2c))

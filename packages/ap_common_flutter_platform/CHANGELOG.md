@@ -1,3 +1,7 @@
+## 1.1.0
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
 ## 1.0.1-dev.15
 
  - **REFACTOR**(platform): 以 gal 取代 photo_manager 進行圖片儲存 ([#166](https://github.com/abc873693/ap_common/issues/166)). ([ecbf7072](https://github.com/abc873693/ap_common/commit/ecbf7072188ab6dcc6ce9ba60302e4fcff8f5534))
