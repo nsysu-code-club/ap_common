@@ -1,8 +1,8 @@
 name: ap_common_firebase
 description: ap_common for firebase instructure
 version: 1.0.1-dev.15
-homepage: https://github.com/nsysu-code-club/ap_common
-repository: https://github.com/nsysu-code-club/ap_common/tree/master/packages/ap_common_firebase
+homepage: https://github.com/abc873693/ap_common
+repository: https://github.com/abc873693/ap_common/tree/master/packages/ap_common_firebase
 
 environment:
   sdk: ^3.5.0
@@ -24,6 +24,9 @@ dependencies:
   firebase_remote_config: ^6.3.0
   firebase_performance: ^0.11.2
 
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
 
 
 #dependency_overrides:
