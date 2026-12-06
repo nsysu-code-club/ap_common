@@ -7,7 +7,6 @@ version: 1.0.1+10001
 
 environment:
   sdk: ^3.5.0
-  flutter: ">=3.38.4 <4.0.0"
 
 resolution: workspace
 
@@ -23,6 +22,7 @@ dependencies:
 
   encrypt: any
   http: any
+  sprintf: any
   slang: ^4.14.0
   slang_flutter: ^4.14.0
 

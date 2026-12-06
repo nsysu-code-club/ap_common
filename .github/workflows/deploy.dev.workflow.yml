@@ -3,11 +3,7 @@ name: Deploy to Pub Hub
 on:
   push:
     tags:
-      - 'v[0-9]+.[0-9]+.[0-9]+-dev*'
-      - 'ap_common*-v[0-9]+.[0-9]+.[0-9]+-dev*'
-
-permissions:
-  contents: read
+      - '*v*dev*'
 
 env:
   flutter_version_file: '.fvmrc'
@@ -16,11 +12,7 @@ jobs:
   deploy:
     name: Deploy
     runs-on: ubuntu-latest
-    if: github.repository == 'nsysu-code-club/ap_common'
-    timeout-minutes: 30
-    concurrency:
-      group: ap-common-pub
-      queue: max
+    if: github.repository == 'abc873693/ap_common'
     steps:
       - name: 'Checkout'
         uses: actions/checkout@v4
@@ -31,24 +23,28 @@ jobs:
           flutter-version-file: ${{ env.flutter_version_file }}
           cache: true
 
-      - name: Install workspace dependencies
-        run: flutter pub get --enforce-lockfile
+      - name: Setup Melos
+        uses: bluefireteam/melos-action@v3
 
-      - name: Publish packages
-        run: bash .github/scripts/publish-packages.sh
+      - name: 'Bootstrap'
+        run: melos bootstrap
+
+      - name: 'Publish'
+        run: |
+          melos publish --no-dry-run --yes
         env:
           PUB_CREDENTIALS: ${{ secrets.PUB_CREDENTIALS_JSON }}
 
   github_pre_release:
     name: Create GitHub Pre-Release
     needs: [deploy]
-    permissions:
-      contents: write
     runs-on: ubuntu-latest
     steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
       - name: Create Release
         id: create_release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        uses: softprops/action-gh-release@v1
         with:
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}

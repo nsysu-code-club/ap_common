@@ -1,10 +1,10 @@
 name: ap_common_workspace
-repository: https://github.com/nsysu-code-club/ap_common
+repository: https://github.com/abc873693/ap_common
 publish_to: none
 
 environment:
   sdk: ^3.9.0
-  flutter: ">=3.38.4 <4.0.0"
+  flutter: ">=3.24.0 <4.0.0"
 
 workspace:
   - packages/ap_common_core
