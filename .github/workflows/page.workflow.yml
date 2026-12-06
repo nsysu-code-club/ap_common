@@ -13,6 +13,7 @@ env:
 jobs:
   build:
     name: Flutter Web build and hosting
+    if: github.repository == 'nsysu-code-club/ap_common'
     runs-on: ubuntu-latest
 
     steps:
@@ -35,18 +36,19 @@ jobs:
         run: flutter packages get
         working-directory: ./apps/example
       - name: Build Web
-        run: flutter build web
+        run: flutter build web --base-href /ap_common/
         working-directory: ./apps/example
-      - name: Fix service worker for GitHub Pages
-        run: sed -i '/ \"\/\",$/d' apps/example/build/web/flutter_service_worker.js
       - name: Deploy
+        env:
+          GH_TOKEN: ${{ secrets.ACCESS_TOKEN }}
         run: |
+          : "${GH_TOKEN:?ACCESS_TOKEN is required}"
           cd apps/example/build/web
           git init
           git config user.name  "CI"
           git config user.email "flutter-ci@github.com"
-          git remote add secure-origin https://${{ secrets.ACCESS_TOKEN }}@github.com/abc873693/ap_common.git
           git checkout -b gh-pages
+          touch .nojekyll
           git add .
           git commit -m "Updated site"
-          git push --force secure-origin gh-pages
+          git -c credential.helper='!gh auth git-credential' push --force https://github.com/nsysu-code-club/ap_common.git HEAD:gh-pages
