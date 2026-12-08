@@ -50,7 +50,7 @@ class AnnouncementHomePage extends StatefulWidget {
 }
 
 class _AnnouncementHomePageState extends State<AnnouncementHomePage>
-    with SingleTickerProviderStateMixin {
+    with TickerProviderStateMixin {
   final TextEditingController _reviewDescription = TextEditingController();
 
   AnnouncementLoginData? loginData;
