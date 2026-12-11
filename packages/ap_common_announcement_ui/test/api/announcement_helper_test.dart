@@ -670,6 +670,49 @@ void main() {
     });
   });
 
+  group('String response errors', () {
+    test('reads the API version error from a JSON string', () async {
+      dioAdapter.onGet(
+        '/auth/editor',
+        (MockServer server) => server.reply(
+          400,
+          <String, dynamic>{
+            'error': <String, dynamic>{
+              'code': 'UNSUPPORTED_API_VERSION',
+              'message': 'Update required.',
+            },
+          },
+          headers: <String, List<String>>{
+            'content-type': <String>['application/json'],
+          },
+        ),
+      );
+
+      final ApiResult<List<String>> result = await helper.getEditorList();
+
+      expect(result, isA<ApiError<List<String>>>());
+      expect(
+        (result as ApiError<List<String>>).response.message,
+        'Update required.',
+      );
+    });
+
+    test('keeps the generic failure for a non-JSON response', () async {
+      dioAdapter.onGet(
+        '/auth/editor',
+        (MockServer server) => server.reply(
+          502,
+          '<html>Bad Gateway</html>',
+          headers: <String, List<String>>{
+            'content-type': <String>['text/html'],
+          },
+        ),
+      );
+
+      expect(await helper.getEditorList(), isA<ApiFailure<List<String>>>());
+    });
+  });
+
   group('sign-in errors', () {
     test('surfaces the Worker message for a 409 account conflict', () async {
       dioAdapter.onPost(

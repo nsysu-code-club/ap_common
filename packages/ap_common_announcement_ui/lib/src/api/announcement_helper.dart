@@ -29,7 +29,14 @@ extension DioExceptionExtension on DioException {
   String? get apiErrorMessage => _apiError?['message'] as String?;
 
   Map<String, dynamic>? get _apiError {
-    final Object? data = response?.data;
+    Object? data = response?.data;
+    if (data is String) {
+      try {
+        data = jsonDecode(data);
+      } on FormatException {
+        return null;
+      }
+    }
     if (data is Map<String, dynamic> && data['error'] is Map<String, dynamic>) {
       return data['error'] as Map<String, dynamic>;
     }

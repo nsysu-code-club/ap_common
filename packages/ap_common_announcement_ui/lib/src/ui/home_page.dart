@@ -1110,6 +1110,17 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         PreferenceUtil.instance.getBool(ApConstants.announcementIsLogin, false);
     AnnouncementHelper.instance.refreshGoogleIdToken = _refreshGoogleIdToken;
     if (isLogin) {
+      final int index =
+          PreferenceUtil.instance.getInt(ApConstants.announcementLoginType, 0);
+      final AnnouncementLoginType type =
+          index >= 0 && index < AnnouncementLoginType.values.length
+              ? AnnouncementLoginType.values[index]
+              : AnnouncementLoginType.normal;
+      if (type == AnnouncementLoginType.normal) {
+        // Username/password sign-in was removed; ask for Google or Apple.
+        await _logout();
+        return;
+      }
       loginData = AnnouncementLoginData.load();
       if (kDebugMode) {
         log(
@@ -1121,20 +1132,16 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
       }
       if (_isAdmin) _initTabController();
       if (loginData?.isExpired ?? true) {
-        final int index = PreferenceUtil.instance
-            .getInt(ApConstants.announcementLoginType, 0);
-        final AnnouncementLoginType type =
-            index >= 0 && index < AnnouncementLoginType.values.length
-                ? AnnouncementLoginType.values[index]
-                : AnnouncementLoginType.normal;
-        if (type == AnnouncementLoginType.normal) {
-          // Username/password sign-in was removed; ask for Google or Apple.
-          _logout();
-        } else {
-          _login(type);
-        }
+        _login(type);
       } else {
-        AnnouncementHelper.instance.setAuthorization(loginData!.key);
+        final String idToken = PreferenceUtil.instance.getStringSecurity(
+          ApConstants.announcementIdToken,
+          '',
+        );
+        AnnouncementHelper.instance
+          ..loginType = type
+          ..code = idToken.isEmpty ? null : idToken
+          ..setAuthorization(loginData!.key);
         setState(() {
           if (_isAdmin) {
             _getAnnouncements();
@@ -1152,7 +1159,8 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
   /// Google ID tokens expire after about an hour; get a fresh one silently.
   Future<String?> _refreshGoogleIdToken() async {
     try {
-      final GoogleSignInAccount? account = await _googleSignIn.signInSilently();
+      final GoogleSignInAccount? account =
+          await _googleSignIn.signInSilently(reAuthenticate: true);
       return (await account?.authentication)?.idToken;
     } catch (_) {
       return null;
@@ -1286,6 +1294,10 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
           Navigator.of(context, rootNavigator: true).pop();
         }
         UiUtil.instance.showToast(context, response.message);
+        if (response.statusCode == AnnouncementHelper.notPermission &&
+            loginType == AnnouncementLoginType.google) {
+          await _googleSignIn.signOut();
+        }
       case ApiFailure<AnnouncementLoginData>(
           :final DioException exception,
         ):
