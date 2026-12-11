@@ -1019,9 +1019,9 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
   }
 
   Future<void> _logout() async {
-    if (AnnouncementHelper.instance.loginType == AnnouncementLoginType.google) {
-      await _googleSignIn.signOut();
-    }
+    final AnnouncementHelper helper = AnnouncementHelper.instance;
+    final bool isGoogle = helper.loginType == AnnouncementLoginType.google;
+    helper.clearSetting();
     _tabController?.dispose();
     _tabController = null;
     setState(() {
@@ -1033,6 +1033,9 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
       announcementState = const DataLoading<List<Announcement>>();
       applicationState = const DataLoading<List<Announcement>>();
     });
+    if (isGoogle) {
+      await _googleSignIn.signOut();
+    }
   }
 
   Future<void> _getBlackList() async {

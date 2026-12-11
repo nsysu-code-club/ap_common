@@ -57,6 +57,13 @@ final Map<String, dynamic> _singleAnnouncementResponse = <String, dynamic>{
 
 /// Accepts the writes [AnnouncementLoginData.save] makes after a re-login.
 class _WriteOnlyPreferences implements PreferenceUtil {
+  int secureWrites = 0;
+
+  @override
+  Future<void> setStringSecurity(String key, String data) async {
+    secureWrites++;
+  }
+
   @override
   dynamic noSuchMethod(Invocation invocation) => Future<void>.value();
 }
@@ -760,6 +767,56 @@ void main() {
 
       expect(result, isA<ApiSuccess<bool>>());
       expect(sent, 'fresh');
+    });
+
+    test('logout discards a pending re-login response without retrying',
+        () async {
+      dioAdapter.onGet(
+        '/announcements',
+        (MockServer server) => server.reply(401, 'Unauthorized'),
+      );
+      dioAdapter.onPost(
+        '/oauth2/google/token',
+        (MockServer server) => server.reply(200, _loginResponse),
+        data: Matchers.any,
+      );
+      final _WriteOnlyPreferences preferences =
+          PreferenceUtil.instance as _WriteOnlyPreferences;
+      final int writesBefore = preferences.secureWrites;
+      int protectedRequests = 0;
+      bool receivedLoginResponse = false;
+      helper.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest:
+              (RequestOptions options, RequestInterceptorHandler handler) {
+            if (options.path == '/announcements') protectedRequests++;
+            handler.next(options);
+          },
+          onResponse:
+              (Response<dynamic> response, ResponseInterceptorHandler handler) {
+            if (response.requestOptions.path == '/oauth2/google/token') {
+              receivedLoginResponse = true;
+              helper.clearSetting();
+            }
+            handler.next(response);
+          },
+        ),
+      );
+      helper
+        ..loginType = AnnouncementLoginType.google
+        ..setAuthorization('original-key')
+        ..refreshGoogleIdToken = () async => 'fresh';
+
+      final ApiResult<List<Announcement>> result =
+          await helper.getAllAnnouncements();
+
+      expect(receivedLoginResponse, isTrue);
+      expect(result, isA<ApiError<List<Announcement>>>());
+      expect(helper.dio.options.headers, isNot(contains('Authorization')));
+      expect(helper.loginType, AnnouncementLoginType.normal);
+      expect(helper.code, isNull);
+      expect(preferences.secureWrites, writesBefore);
+      expect(protectedRequests, 1);
     });
 
     test('deprecated login still compiles and fails cleanly', () async {

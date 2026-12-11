@@ -83,6 +83,8 @@ class AnnouncementHelper {
 
   late Dio dio;
 
+  int _sessionGeneration = 0;
+
   AnnouncementLoginType loginType = AnnouncementLoginType.normal;
 
   /// Username of the removed username/password sign-in.
@@ -130,6 +132,7 @@ class AnnouncementHelper {
         ..appleBundleId = previous.appleBundleId
         ..fcmToken = previous.fcmToken
         ..refreshGoogleIdToken = previous.refreshGoogleIdToken;
+      previous._sessionGeneration++;
     }
     _instance = next;
   }
@@ -149,13 +152,15 @@ class AnnouncementHelper {
     Future<T> Function() action, {
     bool hasRetried = false,
   }) async {
+    final int generation = _sessionGeneration;
     try {
       return ApiSuccess<T>(await action());
     } on DioException catch (e) {
       if (e.isUnauthorized) {
-        if (!hasRetried) {
+        if (!hasRetried && generation == _sessionGeneration) {
           final ApiResult<bool> reLoginResult = await reLogin();
-          if (reLoginResult is ApiSuccess<bool>) {
+          if (generation == _sessionGeneration &&
+              reLoginResult is ApiSuccess<bool>) {
             return _execute(action, hasRetried: true);
           }
         }
@@ -195,11 +200,28 @@ class AnnouncementHelper {
     }
   }
 
-  Future<ApiResult<T>> _executeAuth<T>(Future<T> Function() action) async {
+  Future<ApiResult<AnnouncementLoginData>> _executeAuth(
+    Future<AnnouncementLoginData> Function() action, {
+    required AnnouncementLoginType type,
+    String? idToken,
+  }) async {
+    final int generation = _sessionGeneration;
     try {
-      return ApiSuccess<T>(await action());
+      final AnnouncementLoginData data = await action();
+      if (generation != _sessionGeneration) {
+        return const ApiError<AnnouncementLoginData>(_invalidatedSession);
+      }
+      setAuthorization(data.key);
+      code = idToken;
+      loginType = type;
+      return ApiSuccess<AnnouncementLoginData>(data);
     } on DioException catch (e) {
-      if (e.isUnsupportedApiVersion) return ApiError<T>(_updateRequired(e));
+      if (generation != _sessionGeneration) {
+        return const ApiError<AnnouncementLoginData>(_invalidatedSession);
+      }
+      if (e.isUnsupportedApiVersion) {
+        return ApiError<AnnouncementLoginData>(_updateRequired(e));
+      }
       final int? status = e.response?.statusCode;
       // 401 bad token, 403 verified email or domain rejected, 409 an imported
       // account that could not be linked, 503 sign-in not configured.
@@ -207,14 +229,14 @@ class AnnouncementHelper {
         final Object? data = e.response?.data;
         final String message =
             e.apiErrorMessage ?? (data is String ? data : ap.loginFail);
-        return ApiError<T>(
+        return ApiError<AnnouncementLoginData>(
           GeneralResponse(
             statusCode: status == 401 ? tokenExpire : status,
             message: message,
           ),
         );
       }
-      return ApiFailure<T>(e);
+      return ApiFailure<AnnouncementLoginData>(e);
     }
   }
 
@@ -228,7 +250,11 @@ class AnnouncementHelper {
   // Auth
   // ---------------------------------------------------------------------------
 
+  static const GeneralResponse _invalidatedSession =
+      GeneralResponse(statusCode: 401, message: '');
+
   Future<ApiResult<bool>> reLogin() async {
+    final int generation = _sessionGeneration;
     final ApiResult<AnnouncementLoginData> result;
     switch (loginType) {
       case AnnouncementLoginType.normal:
@@ -237,6 +263,9 @@ class AnnouncementHelper {
         );
       case AnnouncementLoginType.google:
         final String? fresh = await refreshGoogleIdToken?.call();
+        if (generation != _sessionGeneration) {
+          return const ApiError<bool>(_invalidatedSession);
+        }
         final String? idToken = fresh ?? code;
         if (idToken == null) {
           return const ApiError<bool>(
@@ -251,6 +280,9 @@ class AnnouncementHelper {
           );
         }
         result = await appleLogin(idToken: code!);
+    }
+    if (generation != _sessionGeneration) {
+      return const ApiError<bool>(_invalidatedSession);
     }
     return switch (result) {
       ApiSuccess<AnnouncementLoginData>(:final AnnouncementLoginData data) =>
@@ -281,12 +313,8 @@ class AnnouncementHelper {
             'fcmToken': fcmToken,
           },
         );
-        final AnnouncementLoginData loginData =
-            AnnouncementLoginData.fromJson(response.data!);
-        setAuthorization(loginData.key);
-        loginType = AnnouncementLoginType.normal;
-        return loginData;
-      });
+        return AnnouncementLoginData.fromJson(response.data!);
+      }, type: AnnouncementLoginType.normal);
 
   Future<ApiResult<AnnouncementLoginData>> googleLogin({
     required String? idToken,
@@ -299,13 +327,8 @@ class AnnouncementHelper {
             'fcmToken': fcmToken,
           },
         );
-        final AnnouncementLoginData loginData =
-            AnnouncementLoginData.fromJson(response.data!);
-        setAuthorization(loginData.key);
-        code = idToken;
-        loginType = AnnouncementLoginType.google;
-        return loginData;
-      });
+        return AnnouncementLoginData.fromJson(response.data!);
+      }, type: AnnouncementLoginType.google, idToken: idToken);
 
   Future<ApiResult<AnnouncementLoginData>> appleLogin({
     required String idToken,
@@ -319,13 +342,8 @@ class AnnouncementHelper {
             'bundleId': appleBundleId,
           },
         );
-        final AnnouncementLoginData loginData =
-            AnnouncementLoginData.fromJson(response.data!);
-        setAuthorization(loginData.key);
-        code = idToken;
-        loginType = AnnouncementLoginType.apple;
-        return loginData;
-      });
+        return AnnouncementLoginData.fromJson(response.data!);
+      }, type: AnnouncementLoginType.apple, idToken: idToken);
 
   // ---------------------------------------------------------------------------
   // Announcements
@@ -611,6 +629,7 @@ class AnnouncementHelper {
   }
 
   void clearSetting() {
+    _sessionGeneration++;
     // ignore: deprecated_member_use_from_same_package
     username = null;
     // ignore: deprecated_member_use_from_same_package
