@@ -314,7 +314,7 @@ class AnnouncementHelper {
           },
         );
         return AnnouncementLoginData.fromJson(response.data!);
-      }, type: AnnouncementLoginType.normal);
+      }, type: AnnouncementLoginType.normal,);
 
   Future<ApiResult<AnnouncementLoginData>> googleLogin({
     required String? idToken,
@@ -328,7 +328,7 @@ class AnnouncementHelper {
           },
         );
         return AnnouncementLoginData.fromJson(response.data!);
-      }, type: AnnouncementLoginType.google, idToken: idToken);
+      }, type: AnnouncementLoginType.google, idToken: idToken,);
 
   Future<ApiResult<AnnouncementLoginData>> appleLogin({
     required String idToken,
@@ -343,7 +343,7 @@ class AnnouncementHelper {
           },
         );
         return AnnouncementLoginData.fromJson(response.data!);
-      }, type: AnnouncementLoginType.apple, idToken: idToken);
+      }, type: AnnouncementLoginType.apple, idToken: idToken,);
 
   // ---------------------------------------------------------------------------
   // Announcements
