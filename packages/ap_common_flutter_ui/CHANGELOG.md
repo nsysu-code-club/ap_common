@@ -1,3 +1,7 @@
+## 1.2.0-dev.0
+
+ - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/nsysu-code-club/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))
+
 ## 1.1.0
 
  - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))

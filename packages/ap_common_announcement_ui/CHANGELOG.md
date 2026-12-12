@@ -1,3 +1,12 @@
+## 1.2.0-dev.0
+
+ - **FIX**(announcement): missed trailing comma. ([2c9f0bc1](https://github.com/nsysu-code-club/ap_common/commit/2c9f0bc1ae985f9751035bebbaeefba7976d9769))
+ - **FIX**(announcement): prevent re-login from restoring credentials after logout. ([2c2feaf2](https://github.com/nsysu-code-club/ap_common/commit/2c2feaf244a0c02f76a5daca42987ed927d19127))
+ - **FIX**(announcement): 修正 Worker 錯誤解析與登入還原. ([0e35cd5c](https://github.com/nsysu-code-club/ap_common/commit/0e35cd5c4f24567ceab75d507082c4fdcdc04055))
+ - **FIX**(announcement): fix relogin multiple tick issue. ([6f1768f9](https://github.com/nsysu-code-club/ap_common/commit/6f1768f926e848e42f419aa6db0395b2a8e1aa2a))
+ - **FIX**(announcement): default to the ap.nsysu.club Worker and rename Imgur to ImgBB. ([a5796040](https://github.com/nsysu-code-club/ap_common/commit/a579604016986f3bbbe0560505167cdabf2b75ee))
+ - **FEAT**(announcement): adopt announcement Worker API v2. ([efed349d](https://github.com/nsysu-code-club/ap_common/commit/efed349dc7434855a235811d05723ea8b7e333a2))
+
 ## 1.1.0
 
  - **FIX**(workspace): harden publishing and correct example session handling. ([16873956](https://github.com/abc873693/ap_common/commit/168739567eb926d3622ce2833f5f189704542b8f))

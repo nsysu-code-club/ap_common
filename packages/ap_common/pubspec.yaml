@@ -1,6 +1,6 @@
 name: ap_common
 description: The school affairs(AP) series shares the engineering kit, rapid development of the school affairs series(AP) app
-version: 1.1.0
+version: 1.2.0-dev.0
 homepage: https://github.com/nsysu-code-club/ap_common
 repository: https://github.com/nsysu-code-club/ap_common/tree/master/packages/ap_common
 
@@ -13,9 +13,9 @@ dependencies:
   flutter:
     sdk: flutter
 
-  ap_common_flutter_ui: ^1.1.0
-  ap_common_flutter_platform: ^1.1.0
-  ap_common_announcement_ui: ^1.1.0
+  ap_common_flutter_ui: ^1.2.0-dev.0
+  ap_common_flutter_platform: ^1.2.0-dev.0
+  ap_common_announcement_ui: ^1.2.0-dev.0
 
 #dependency_overrides:
 #  ap_common_core:

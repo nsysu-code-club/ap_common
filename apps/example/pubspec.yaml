@@ -26,10 +26,10 @@ dependencies:
   slang: ^4.14.0
   slang_flutter: ^4.14.0
 
-  ap_common_plugin: 1.1.0
+  ap_common_plugin: 1.2.0-dev.0
 #    path: ../../../GitHub/ap_common_plugin
 
-  ap_common_flutter_core: ^1.1.0
+  ap_common_flutter_core: ^1.2.0-dev.0
 dependency_overrides:
   intl: 0.18.0
 
