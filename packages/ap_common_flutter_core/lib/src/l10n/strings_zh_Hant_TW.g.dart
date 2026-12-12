@@ -271,7 +271,7 @@ class ApLocalizationsZhHantTw extends ApLocalizations with BaseTranslations<AppL
 	@override String get contactFansPage => '聯絡粉專';
 	@override String get newsRuleTitle => '最新消息刊登規則';
 	@override String newsRuleDescription1({required Object arg1}) => '本系統提供社團或學生\n刊登學校相關資訊\n需使用有學校域名(${arg1})的第三方驗證帳號登入\n';
-	@override String get newsRuleDescription2 => '1. 圖片且上傳至 Imgur\n請使用JPEG有壓縮過的檔案\n建議不要超過100KB\n2. 標題建議放活動名稱，不要太長\n3. 活動網址連結\n4. 內容說明(建議100字內 避免跑版)\n5.必須為非營利活動\n';
+	@override String get newsRuleDescription2 => '1. 圖片且上傳至 ImgBB\n請使用JPEG有壓縮過的檔案\n建議不要超過100KB\n2. 標題建議放活動名稱，不要太長\n3. 活動網址連結\n4. 內容說明(建議100字內 避免跑版)\n5.必須為非營利活動\n';
 	@override String get newsRuleDescription3 => '校務通團隊有最終修改權利';
 	@override String get theme => '主題';
 	@override String get systemTheme => '系統主題';
@@ -403,8 +403,8 @@ class ApLocalizationsZhHantTw extends ApLocalizations with BaseTranslations<AppL
 	@override String get onlyShowNotReview => '只顯示尚未審查';
 	@override String get account => '帳號';
 	@override String get password => '密碼';
-	@override String get imgurUploadDescription => '為了解省伺服器負擔與方便\n圖片將公開上傳至Imgur';
-	@override String get pickAndUploadToImgur => '選擇並上傳至Imgur';
+	@override String get imgurUploadDescription => '為了解省伺服器負擔與方便\n圖片將公開上傳至ImgBB';
+	@override String get pickAndUploadToImgur => '選擇並上傳至ImgBB';
 	@override String get uploading => '上傳中';
 	@override String get imagePreview => '圖片預覽';
 	@override String get notSupportImageType => '不支援圖片格式';
@@ -748,7 +748,7 @@ extension on ApLocalizationsZhHantTw {
 			'contactFansPage' => '聯絡粉專',
 			'newsRuleTitle' => '最新消息刊登規則',
 			'newsRuleDescription1' => ({required Object arg1}) => '本系統提供社團或學生\n刊登學校相關資訊\n需使用有學校域名(${arg1})的第三方驗證帳號登入\n',
-			'newsRuleDescription2' => '1. 圖片且上傳至 Imgur\n請使用JPEG有壓縮過的檔案\n建議不要超過100KB\n2. 標題建議放活動名稱，不要太長\n3. 活動網址連結\n4. 內容說明(建議100字內 避免跑版)\n5.必須為非營利活動\n',
+			'newsRuleDescription2' => '1. 圖片且上傳至 ImgBB\n請使用JPEG有壓縮過的檔案\n建議不要超過100KB\n2. 標題建議放活動名稱，不要太長\n3. 活動網址連結\n4. 內容說明(建議100字內 避免跑版)\n5.必須為非營利活動\n',
 			'newsRuleDescription3' => '校務通團隊有最終修改權利',
 			'theme' => '主題',
 			'systemTheme' => '系統主題',
@@ -880,8 +880,8 @@ extension on ApLocalizationsZhHantTw {
 			'onlyShowNotReview' => '只顯示尚未審查',
 			'account' => '帳號',
 			'password' => '密碼',
-			'imgurUploadDescription' => '為了解省伺服器負擔與方便\n圖片將公開上傳至Imgur',
-			'pickAndUploadToImgur' => '選擇並上傳至Imgur',
+			'imgurUploadDescription' => '為了解省伺服器負擔與方便\n圖片將公開上傳至ImgBB',
+			'pickAndUploadToImgur' => '選擇並上傳至ImgBB',
 			'uploading' => '上傳中',
 			'imagePreview' => '圖片預覽',
 			'notSupportImageType' => '不支援圖片格式',

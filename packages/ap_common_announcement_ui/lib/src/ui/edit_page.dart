@@ -1,5 +1,4 @@
 import 'package:ap_common_announcement_ui/src/api/announcement_helper.dart';
-import 'package:ap_common_announcement_ui/src/api/imgbb_helper.dart';
 import 'package:ap_common_announcement_ui/src/ui/announcement_edit_form.dart';
 import 'package:ap_common_flutter_ui/ap_common_flutter_ui.dart';
 import 'package:flutter/material.dart';
@@ -39,8 +38,7 @@ class AnnouncementEditPage extends StatefulWidget {
   final String? organizationDomain;
 
   @override
-  _AnnouncementEditPageState createState() =>
-      _AnnouncementEditPageState();
+  _AnnouncementEditPageState createState() => _AnnouncementEditPageState();
 }
 
 class _AnnouncementEditPageState extends State<AnnouncementEditPage> {
@@ -77,17 +75,15 @@ class _AnnouncementEditPageState extends State<AnnouncementEditPage> {
         mode: widget.mode,
         announcement: widget.announcement,
         blackList: widget.blackList,
-        applicationDescriptionWidget:
-            widget.applicationDescriptionWidget,
+        applicationDescriptionWidget: widget.applicationDescriptionWidget,
         organizationDomain: widget.organizationDomain,
         onImageUpload: (XFile file) async {
           final ApiResult<String> result =
-              await ImgbbHelper.instance!.uploadImage(
+              await AnnouncementHelper.instance.uploadImage(
             file: file,
           );
           if (!mounted) return null;
-          if (result
-              case ApiSuccess<String>(:final String data)) {
+          if (result case ApiSuccess<String>(:final String data)) {
             return data;
           }
           if (context.mounted) result.showErrorToast(context);
@@ -112,8 +108,7 @@ class _AnnouncementEditPageState extends State<AnnouncementEditPage> {
       return;
     }
     if (!mounted) return;
-    if (result
-        case ApiSuccess<Announcement>(:final Announcement data)) {
+    if (result case ApiSuccess<Announcement>(:final Announcement data)) {
       _formKey.currentState?.updateAnnouncement(data);
     } else {
       result.showErrorToast(context);
@@ -128,17 +123,15 @@ class _AnnouncementEditPageState extends State<AnnouncementEditPage> {
     final ApiResult<Response<dynamic>> result;
     switch (widget.mode) {
       case Mode.add:
-        result = await AnnouncementHelper.instance
-            .addAnnouncement(data: data);
+        result = await AnnouncementHelper.instance.addAnnouncement(data: data);
       case Mode.edit:
-        result = await AnnouncementHelper.instance
-            .updateAnnouncement(data: data);
+        result =
+            await AnnouncementHelper.instance.updateAnnouncement(data: data);
       case Mode.application:
-        result = await AnnouncementHelper.instance
-            .addApplication(data: data);
+        result = await AnnouncementHelper.instance.addApplication(data: data);
       case Mode.editApplication:
-        result = await AnnouncementHelper.instance
-            .updateApplication(data: data);
+        result =
+            await AnnouncementHelper.instance.updateApplication(data: data);
     }
 
     if (!mounted) return;
@@ -149,30 +142,25 @@ class _AnnouncementEditPageState extends State<AnnouncementEditPage> {
 
     switch (widget.mode) {
       case Mode.add:
-        UiUtil.instance
-            .showToast(context, context.ap.addSuccess);
+        UiUtil.instance.showToast(context, context.ap.addSuccess);
       case Mode.edit:
-        UiUtil.instance
-            .showToast(context, context.ap.updateSuccess);
+        UiUtil.instance.showToast(context, context.ap.updateSuccess);
       case Mode.application:
         UiUtil.instance.showToast(
           context,
           context.ap.applicationSubmitSuccess,
         );
       case Mode.editApplication:
-        UiUtil.instance
-            .showToast(context, context.ap.updateSuccess);
+        UiUtil.instance.showToast(context, context.ap.updateSuccess);
         if (isApproval != null) {
           final ApiResult<Response<dynamic>> reviewResult;
           if (isApproval) {
-            reviewResult = await AnnouncementHelper.instance
-                .approveApplication(
+            reviewResult = await AnnouncementHelper.instance.approveApplication(
               applicationId: data.applicationId,
               reviewDescription: data.reviewDescription,
             );
           } else {
-            reviewResult = await AnnouncementHelper.instance
-                .rejectApplication(
+            reviewResult = await AnnouncementHelper.instance.rejectApplication(
               applicationId: data.applicationId,
               reviewDescription: data.reviewDescription,
             );

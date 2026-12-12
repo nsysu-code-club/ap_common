@@ -139,6 +139,6 @@ class DataEmpty<T> extends DataState<T> { final String? hint; }
 
 - `ap_common_core` 是**純 Dart** 套件（無 Flutter 依賴）
 - `GeneralCallback<T>` 已從 codebase 移除，新程式碼使用 `ApiResult<T>` 或 `DataState<T>`
-- 圖片上傳工具（Imgur、Imgbb、GitHub）位於 `ap_common_announcement_ui/src/api/`
+- 公告封面透過 `AnnouncementHelper.uploadImage` 上傳到公告 Worker 的 `/images`；其他圖片上傳工具（Imgur、GitHub）位於 `ap_common_announcement_ui/src/api/`
 - Swagger/OpenAPI 規格書：`packages/ap_common/swaggers/announcement_api.json`
 - `ap_common_plugin` 目前僅 Android 課表小工具有完整實作，iOS 端為 stub
