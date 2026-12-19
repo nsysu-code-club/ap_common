@@ -1,6 +1,5 @@
 import 'dart:io';
 
-// import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio/dio.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 
@@ -8,42 +7,9 @@ import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 class PrivateCookieManager extends CookieManager {
   PrivateCookieManager(super.cookieJar);
 
+  // Allow '/' in cookie names for compatibility with legacy systems.
   @override
-  void onResponse(
-    Response<dynamic> response,
-    ResponseInterceptorHandler handler,
-  ) {
-    _saveCookies(response)
-        .then((_) => handler.next(response))
-        .catchError((dynamic e, dynamic stackTrace) {
-      final DioException err = DioException(
-        requestOptions: response.requestOptions,
-        error: e,
-        stackTrace: stackTrace as StackTrace,
-      );
-      handler.reject(err, true);
-    });
-  }
-
-  @override
-  void onError(DioException err, ErrorInterceptorHandler handler) {
-    if (err.response != null) {
-      _saveCookies(err.response!)
-          .then((_) => handler.next(err))
-          .catchError((dynamic e, dynamic stackTrace) {
-        final DioException err0 = DioException(
-          requestOptions: err.response!.requestOptions,
-          error: e,
-          stackTrace: stackTrace as StackTrace,
-        );
-        handler.next(err0);
-      });
-    } else {
-      handler.next(err);
-    }
-  }
-
-  Future<void> _saveCookies(Response<dynamic> response) async {
+  Future<void> saveCookies(Response<dynamic> response) async {
     final List<String>? cookies = response.headers[HttpHeaders.setCookieHeader];
 
     if (cookies != null) {
@@ -235,7 +201,6 @@ class _Cookie implements Cookie {
       ':',
       '\\',
       '"',
-      // "/",
       '[',
       ']',
       '?',

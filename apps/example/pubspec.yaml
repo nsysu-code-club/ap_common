@@ -30,9 +30,6 @@ dependencies:
 #    path: ../../../GitHub/ap_common_plugin
 
   ap_common_flutter_core: ^1.2.0-dev.0
-dependency_overrides:
-  intl: 0.18.0
-
 dev_dependencies:
   flutter_test:
     sdk: flutter
