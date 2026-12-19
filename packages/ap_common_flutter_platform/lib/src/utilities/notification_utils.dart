@@ -108,15 +108,15 @@ class ApNotificationUtil extends NotificationUtil {
       macOS: const DarwinNotificationDetails(presentAlert: true),
     );
     flutterLocalNotificationsPlugin.initialize(
-      settings ?? this.settings,
+      settings: settings ?? this.settings,
       // onSelectNotification: (String? text) async =>
       //     onSelectNotification?.call(),
     );
     await flutterLocalNotificationsPlugin.show(
-      id,
-      title,
-      content,
-      platformChannelSpecifics,
+      id: id,
+      title: title,
+      body: content,
+      notificationDetails: platformChannelSpecifics,
       payload: content,
     );
   }
@@ -186,21 +186,19 @@ class ApNotificationUtil extends NotificationUtil {
       tz.local,
     );
     flutterLocalNotificationsPlugin.initialize(
-      settings ?? this.settings,
+      settings: settings ?? this.settings,
       // onSelectNotification: (String? text) async =>
       //     onSelectNotification?.call(),
     );
     await flutterLocalNotificationsPlugin.zonedSchedule(
-      id,
-      title,
-      content,
-      scheduleDateTime,
-      platformChannelSpecifics,
+      id: id,
+      title: title,
+      body: content,
+      scheduledDate: scheduleDateTime,
+      notificationDetails: platformChannelSpecifics,
       payload: content,
       matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
@@ -237,20 +235,18 @@ class ApNotificationUtil extends NotificationUtil {
       tz.local,
     );
     flutterLocalNotificationsPlugin.initialize(
-      settings ?? this.settings,
+      settings: settings ?? this.settings,
       // onSelectNotification: (String? text) async =>
       //     onSelectNotification?.call(),
     );
     await flutterLocalNotificationsPlugin.zonedSchedule(
-      id,
-      title,
-      content,
-      scheduleDateTime,
-      platformChannelSpecifics,
+      id: id,
+      title: title,
+      body: content,
+      scheduledDate: scheduleDateTime,
+      notificationDetails: platformChannelSpecifics,
       payload: content,
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      uiLocalNotificationDateInterpretation:
-          UILocalNotificationDateInterpretation.absoluteTime,
     );
   }
 
@@ -292,7 +288,7 @@ class ApNotificationUtil extends NotificationUtil {
   Future<void> cancelNotify({required int id}) async {
     final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
         FlutterLocalNotificationsPlugin();
-    await flutterLocalNotificationsPlugin.cancel(id);
+    await flutterLocalNotificationsPlugin.cancel(id: id);
   }
 
   Future<List<PendingNotificationRequest>> getPendingNotificationList() {
