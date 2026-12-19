@@ -2,7 +2,7 @@ import Flutter
 import UIKit
 import WidgetKit
 
-public class SwiftApCommonPlugin: NSObject, FlutterPlugin {
+public class ApCommonPlugin: NSObject, FlutterPlugin {
     private static let keyAppGroupId = "app_group_id"
     private static let keyCourseNotify = "course_notify"
     private static let keyUserInfo = "user_info"
@@ -21,7 +21,7 @@ public class SwiftApCommonPlugin: NSObject, FlutterPlugin {
             name: "ap_common_plugin",
             binaryMessenger: registrar.messenger()
         )
-        let instance = SwiftApCommonPlugin()
+        let instance = ApCommonPlugin()
         registrar.addMethodCallDelegate(instance, channel: channel)
     }
 
@@ -42,7 +42,7 @@ public class SwiftApCommonPlugin: NSObject, FlutterPlugin {
                 return
             }
             let prefs = UserDefaults.standard
-            prefs.set(appGroupId, forKey: SwiftApCommonPlugin.keyAppGroupId)
+            prefs.set(appGroupId, forKey: ApCommonPlugin.keyAppGroupId)
             result(nil)
         case "updateCourseWidget":
             guard let json = call.arguments as? String else {
@@ -56,11 +56,11 @@ public class SwiftApCommonPlugin: NSObject, FlutterPlugin {
                 return
             }
             let appGroupId = UserDefaults.standard.string(
-                forKey: SwiftApCommonPlugin.keyAppGroupId
+                forKey: ApCommonPlugin.keyAppGroupId
             )
             if let appGroupId = appGroupId,
                let groupDefaults = UserDefaults(suiteName: appGroupId) {
-                groupDefaults.set(json, forKey: SwiftApCommonPlugin.keyCourseNotify)
+                groupDefaults.set(json, forKey: ApCommonPlugin.keyCourseNotify)
             }
             if #available(iOS 14.0, *) {
                 WidgetCenter.shared.reloadAllTimelines()
@@ -68,11 +68,11 @@ public class SwiftApCommonPlugin: NSObject, FlutterPlugin {
             result(nil)
         case "clearCourseWidget":
             let appGroupId = UserDefaults.standard.string(
-                forKey: SwiftApCommonPlugin.keyAppGroupId
+                forKey: ApCommonPlugin.keyAppGroupId
             )
             if let appGroupId = appGroupId,
                let groupDefaults = UserDefaults(suiteName: appGroupId) {
-                groupDefaults.removeObject(forKey: SwiftApCommonPlugin.keyCourseNotify)
+                groupDefaults.removeObject(forKey: ApCommonPlugin.keyCourseNotify)
             }
             if #available(iOS 14.0, *) {
                 WidgetCenter.shared.reloadAllTimelines()
@@ -90,11 +90,11 @@ public class SwiftApCommonPlugin: NSObject, FlutterPlugin {
                 return
             }
             let appGroupId = UserDefaults.standard.string(
-                forKey: SwiftApCommonPlugin.keyAppGroupId
+                forKey: ApCommonPlugin.keyAppGroupId
             )
             if let appGroupId = appGroupId,
                let groupDefaults = UserDefaults(suiteName: appGroupId) {
-                groupDefaults.set(json, forKey: SwiftApCommonPlugin.keyUserInfo)
+                groupDefaults.set(json, forKey: ApCommonPlugin.keyUserInfo)
             }
             if #available(iOS 14.0, *) {
                 WidgetCenter.shared.reloadAllTimelines()
@@ -102,11 +102,11 @@ public class SwiftApCommonPlugin: NSObject, FlutterPlugin {
             result(nil)
         case "clearUserInfoWidget":
             let appGroupId = UserDefaults.standard.string(
-                forKey: SwiftApCommonPlugin.keyAppGroupId
+                forKey: ApCommonPlugin.keyAppGroupId
             )
             if let appGroupId = appGroupId,
                let groupDefaults = UserDefaults(suiteName: appGroupId) {
-                groupDefaults.removeObject(forKey: SwiftApCommonPlugin.keyUserInfo)
+                groupDefaults.removeObject(forKey: ApCommonPlugin.keyUserInfo)
             }
             if #available(iOS 14.0, *) {
                 WidgetCenter.shared.reloadAllTimelines()
@@ -127,21 +127,21 @@ public class SwiftApCommonPlugin: NSObject, FlutterPlugin {
                 return
             }
             let appGroupId = UserDefaults.standard.string(
-                forKey: SwiftApCommonPlugin.keyAppGroupId
+                forKey: ApCommonPlugin.keyAppGroupId
             )
             if let appGroupId = appGroupId,
                let groupDefaults = UserDefaults(suiteName: appGroupId) {
                 groupDefaults.set(
                     id,
-                    forKey: SwiftApCommonPlugin.keyCoursePaletteId
+                    forKey: ApCommonPlugin.keyCoursePaletteId
                 )
                 groupDefaults.set(
                     colors,
-                    forKey: SwiftApCommonPlugin.keyCoursePaletteColors
+                    forKey: ApCommonPlugin.keyCoursePaletteColors
                 )
                 groupDefaults.set(
                     foreground,
-                    forKey: SwiftApCommonPlugin.keyCoursePaletteForeground
+                    forKey: ApCommonPlugin.keyCoursePaletteForeground
                 )
                 if let darkColors = args["darkColors"] as? [Int64],
                    let darkForeground =
@@ -149,22 +149,22 @@ public class SwiftApCommonPlugin: NSObject, FlutterPlugin {
                     groupDefaults.set(
                         darkColors,
                         forKey:
-                            SwiftApCommonPlugin.keyCoursePaletteDarkColors
+                            ApCommonPlugin.keyCoursePaletteDarkColors
                     )
                     groupDefaults.set(
                         darkForeground,
                         forKey:
-                            SwiftApCommonPlugin
+                            ApCommonPlugin
                             .keyCoursePaletteDarkForeground
                     )
                 } else {
                     groupDefaults.removeObject(
                         forKey:
-                            SwiftApCommonPlugin.keyCoursePaletteDarkColors
+                            ApCommonPlugin.keyCoursePaletteDarkColors
                     )
                     groupDefaults.removeObject(
                         forKey:
-                            SwiftApCommonPlugin
+                            ApCommonPlugin
                             .keyCoursePaletteDarkForeground
                     )
                 }

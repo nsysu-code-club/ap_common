@@ -13,7 +13,7 @@ Flutter plugin providing native course schedule widget for iOS and Android.
   s.license          = { :file => '../LICENSE' }
   s.author           = { 'Rainvisitor' => 'abc873693@gmail.com' }
   s.source           = { :path => '.' }
-  s.source_files = 'Classes/**/*'
+  s.source_files = 'ap_common_plugin/Sources/ap_common_plugin/**/*.swift'
   s.dependency 'Flutter'
   s.platform = :ios, '14.0'
 
@@ -21,9 +21,7 @@ Flutter plugin providing native course schedule widget for iOS and Android.
   s.pod_target_xcconfig = { 'DEFINES_MODULE' => 'YES', 'EXCLUDED_ARCHS[sdk=iphonesimulator*]' => 'i386' }
   s.swift_version = '5.0'
 
-  # If your plugin requires a privacy manifest, for example if it uses any
-  # required reason APIs, update the PrivacyInfo.xcprivacy file to describe your
-  # plugin's privacy impact, and then uncomment this line. For more information,
-  # see https://developer.apple.com/documentation/bundleresources/privacy_manifest_files
-  # s.resource_bundles = {'hell_privacy' => ['Resources/PrivacyInfo.xcprivacy']}
+  s.resource_bundles = {
+    'ap_common_plugin_privacy' => ['ap_common_plugin/Sources/ap_common_plugin/PrivacyInfo.xcprivacy']
+  }
 end
