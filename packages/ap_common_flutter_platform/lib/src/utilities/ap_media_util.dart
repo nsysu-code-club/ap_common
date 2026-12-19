@@ -30,8 +30,8 @@ class ApMediaUtil extends MediaUtil {
               Platform.isIOS ||
               Platform.isMacOS ||
               Platform.isWindows)) {
-        if (!await Gal.hasAccess(toAlbum: true)) {
-          if (!await Gal.requestAccess(toAlbum: true)) {
+        if (!await Gal.hasPermission(toAlbum: true)) {
+          if (!await Gal.requestPermission(toAlbum: true)) {
             return const SaveImageError(
               'permission_denied',
             );
