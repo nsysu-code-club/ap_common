@@ -29,10 +29,12 @@ class ApPlatformUtil extends PlatformUtil {
     Rect? sharePositionOrigin,
   }) async {
     final PackageInfo packageInfo = await PackageInfo.fromPlatform();
-    Share.share(
-      '$content\n\n'
-      'Send from ${packageInfo.appName} ${Platform.operatingSystem}',
-      sharePositionOrigin: sharePositionOrigin,
+    await SharePlus.instance.share(
+      ShareParams(
+        text: '$content\n\n'
+            'Send from ${packageInfo.appName} ${Platform.operatingSystem}',
+        sharePositionOrigin: sharePositionOrigin,
+      ),
     );
   }
 }
