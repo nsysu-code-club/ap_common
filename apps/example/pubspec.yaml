@@ -16,7 +16,6 @@ dependencies:
     sdk: flutter
   flutter_localizations:
     sdk: flutter
-  google_sign_in_dartio: 0.3.0
 
   ap_common:
       path: ../../packages/ap_common

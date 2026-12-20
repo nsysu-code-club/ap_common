@@ -123,8 +123,9 @@ class MyAppState extends State<MyApp> with WidgetsBindingObserver {
                           HomePage(),
                       AboutUsPage.routerName: (BuildContext context) =>
                           HomePageState.aboutPage(context),
-                      AnnouncementHomePage.routerName: (BuildContext context) =>
-                          const AnnouncementHomePage(),
+                      if (HomePage.supportsAnnouncementReview)
+                        AnnouncementHomePage.routerName: (BuildContext context) =>
+                            const AnnouncementHomePage(),
                     },
                     theme: ApTheme.light(seedColor),
                     darkTheme: ApTheme.dark(seedColor),

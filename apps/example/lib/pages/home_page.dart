@@ -12,11 +12,17 @@ import 'package:ap_common_example/pages/user_info_page.dart';
 import 'package:ap_common_example/res/assets.dart';
 import 'package:ap_common_example/utils/app_localizations.dart';
 import 'package:ap_common_plugin/ap_common_plugin.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:http/http.dart' as http;
 
 class HomePage extends StatefulWidget {
+  static bool get supportsAnnouncementReview =>
+      kIsWeb ||
+      (defaultTargetPlatform != TargetPlatform.windows &&
+          defaultTargetPlatform != TargetPlatform.linux);
+
   static const String routerName = '/home';
 
   @override
@@ -85,16 +91,17 @@ class HomePageState extends State<HomePage> {
       announcements: announcements,
       isLogin: isLogin,
       actions: <Widget>[
-        IconButton(
-          icon: const Icon(Icons.fiber_new_rounded),
-          tooltip: context.ap.announcementReviewSystem,
-          onPressed: () {
-            ApUtils.pushCupertinoStyle(
-              context,
-              const AnnouncementHomePage(),
-            );
-          },
-        ),
+        if (HomePage.supportsAnnouncementReview)
+          IconButton(
+            icon: const Icon(Icons.fiber_new_rounded),
+            tooltip: context.ap.announcementReviewSystem,
+            onPressed: () {
+              ApUtils.pushCupertinoStyle(
+                context,
+                const AnnouncementHomePage(),
+              );
+            },
+          ),
       ],
       content: content,
       drawer: Builder(builder: _buildDrawer),
