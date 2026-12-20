@@ -97,9 +97,7 @@ class AnnouncementHelper {
 
   String? code;
 
-  /// Returns a fresh Google ID token, for example from
-  /// `GoogleSignIn.signInSilently()`. Google ID tokens expire after about an
-  /// hour, so re-sending the stored one fails once the session expires.
+  /// Returns a Google ID token, or null when interactive login is required.
   Future<String?> Function()? refreshGoogleIdToken;
 
   ///organization tag name
@@ -262,12 +260,12 @@ class AnnouncementHelper {
           GeneralResponse(statusCode: 401, message: ''),
         );
       case AnnouncementLoginType.google:
-        final String? fresh = await refreshGoogleIdToken?.call();
+        final Future<String?> Function()? refresh = refreshGoogleIdToken;
+        final String? idToken = refresh == null ? code : await refresh();
         if (generation != _sessionGeneration) {
           return const ApiError<bool>(_invalidatedSession);
         }
-        final String? idToken = fresh ?? code;
-        if (idToken == null) {
+        if (idToken == null || idToken.isEmpty) {
           return const ApiError<bool>(
             GeneralResponse(statusCode: 401, message: ''),
           );

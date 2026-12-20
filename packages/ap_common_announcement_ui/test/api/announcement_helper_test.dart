@@ -743,6 +743,28 @@ void main() {
       expect(response.message, contains('identity mapping'));
     });
 
+    test('reLogin does not resend a stale token when refresh returns null',
+        () async {
+      helper
+        ..loginType = AnnouncementLoginType.google
+        ..code = 'expired'
+        ..refreshGoogleIdToken = () async => null;
+      int requests = 0;
+      helper.dio.interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (RequestOptions options, RequestInterceptorHandler h) {
+            requests++;
+            h.next(options);
+          },
+        ),
+      );
+
+      final ApiResult<bool> result = await helper.reLogin();
+
+      expect(result, isA<ApiError<bool>>());
+      expect(requests, 0);
+    });
+
     test('reLogin uses a refreshed Google token', () async {
       String? sent;
       dioAdapter.onPost(

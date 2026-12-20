@@ -1,4 +1,4 @@
-import 'dart:developer';
+import 'dart:async';
 import 'dart:io';
 
 import 'package:ap_common_announcement_ui/src/api/announcement_helper.dart';
@@ -6,6 +6,9 @@ import 'package:ap_common_announcement_ui/src/ui/announcement_content_page.dart'
 import 'package:ap_common_announcement_ui/src/ui/black_list_page.dart';
 import 'package:ap_common_announcement_ui/src/ui/edit_page.dart';
 import 'package:ap_common_announcement_ui/src/ui/editor_list_page.dart';
+import 'package:ap_common_announcement_ui/src/ui/google_button_stub.dart'
+    if (dart.library.js_interop) 'package:google_sign_in_web/web_only.dart'
+    as web;
 import 'package:ap_common_announcement_ui/src/utils/tag_colors.dart';
 import 'package:ap_common_flutter_ui/ap_common_flutter_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -71,9 +74,10 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
 
   TabController? _tabController;
 
-  final GoogleSignIn _googleSignIn = GoogleSignIn(
-    scopes: <String>['email'],
-  );
+  static final GoogleSignIn _googleSignIn = GoogleSignIn.instance;
+  static final Future<void> _googleReady = _googleSignIn.initialize();
+  StreamSubscription<GoogleSignInAuthenticationEvent>? _webSubscription;
+  bool _signingIn = false;
 
   bool get _isLoggedIn => loginData != null;
 
@@ -89,12 +93,31 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
 
   @override
   void initState() {
-    Future<dynamic>.microtask(() => _getPreference());
     super.initState();
+    if (kIsWeb) {
+      _webSubscription = _googleSignIn.authenticationEvents.listen(
+        (GoogleSignInAuthenticationEvent event) {
+          if (event is GoogleSignInAuthenticationEventSignIn &&
+              mounted && !_isLoggedIn && !_signingIn) {
+            _login(
+              AnnouncementLoginType.google,
+              googleToken: event.user.authentication.idToken,
+            );
+          }
+        },
+        onError: (Object error) {
+          if (mounted && !_isLoggedIn) {
+            UiUtil.instance.showToast(context, context.ap.thirdPartyLoginFail);
+          }
+        },
+      );
+    }
+    Future<void>.microtask(_getPreference);
   }
 
   @override
   void dispose() {
+    _webSubscription?.cancel();
     _tabController?.dispose();
     super.dispose();
   }
@@ -861,21 +884,35 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
                   textAlign: TextAlign.center,
                 ),
             const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 14),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(12),
+            if (kIsWeb)
+              FutureBuilder<void>(
+                future: _googleReady,
+                builder: (BuildContext context, AsyncSnapshot<void> snapshot) {
+                  if (snapshot.hasError) {
+                    return Text(context.ap.thirdPartyLoginFail);
+                  }
+                  if (snapshot.connectionState != ConnectionState.done) {
+                    return const CircularProgressIndicator();
+                  }
+                  return web.renderButton();
+                },
+              )
+            else
+              SizedBox(
+                width: double.infinity,
+                child: OutlinedButton.icon(
+                  style: OutlinedButton.styleFrom(
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    side: BorderSide(color: colorScheme.outline),
                   ),
-                  side: BorderSide(color: colorScheme.outline),
+                  onPressed: () => _login(AnnouncementLoginType.google),
+                  icon: const Icon(Icons.login),
+                  label: const Text('Sign In with Google'),
                 ),
-                onPressed: () => _login(AnnouncementLoginType.google),
-                icon: const Icon(Icons.login),
-                label: const Text('Sign In with Google'),
               ),
-            ),
             if (!kIsWeb && (Platform.isIOS || Platform.isMacOS)) ...<Widget>[
               const SizedBox(height: 12),
               SizedBox(
@@ -1034,7 +1071,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
       applicationState = const DataLoading<List<Announcement>>();
     });
     if (isGoogle) {
-      await _googleSignIn.signOut();
+      await _signOutGoogle();
     }
   }
 
@@ -1084,9 +1121,16 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
   }
 
   Future<void> _getApplications() async {
+    final AnnouncementLoginData? session = loginData;
     final ApiResult<List<Announcement>> result =
         await AnnouncementHelper.instance.getApplications();
-    if (!mounted) return;
+    if (!mounted || !identical(session, loginData)) return;
+    if (result is ApiError<List<Announcement>> &&
+        result.response.statusCode == AnnouncementHelper.tokenExpire &&
+        AnnouncementHelper.instance.loginType == AnnouncementLoginType.google) {
+      await _logout();
+      return;
+    }
     switch (result) {
       case ApiSuccess<List<Announcement>>(
           :final List<Announcement> data,
@@ -1106,6 +1150,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
   }
 
   Future<void> _getPreference() async {
+    if (!mounted) return;
     if (widget.fcmToken != null) {
       AnnouncementHelper.instance.fcmToken = widget.fcmToken;
     }
@@ -1125,18 +1170,20 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         return;
       }
       loginData = AnnouncementLoginData.load();
-      if (kDebugMode) {
-        log(
-          'token is expire = '
-          '${loginData?.isExpired} '
-          'level = ${loginData!.level} '
-          'token = ${loginData!.key}',
-        );
-      }
-      if (_isAdmin) _initTabController();
       if (loginData?.isExpired ?? true) {
-        _login(type);
+        if (type == AnnouncementLoginType.google) {
+          loginData = null;
+          AnnouncementHelper.instance.clearSetting();
+          PreferenceUtil.instance.setBool(
+            ApConstants.announcementIsLogin,
+            false,
+          );
+          if (!kIsWeb) await _login(type, restore: true);
+        } else {
+          await _login(type);
+        }
       } else {
+        if (_isAdmin) _initTabController();
         final String idToken = PreferenceUtil.instance.getStringSecurity(
           ApConstants.announcementIdToken,
           '',
@@ -1159,18 +1206,51 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
     }
   }
 
-  /// Google ID tokens expire after about an hour; get a fresh one silently.
-  Future<String?> _refreshGoogleIdToken() async {
+  static Future<void> _signOutGoogle() async {
     try {
+      await _googleReady;
+      await _googleSignIn.signOut();
+    } catch (error, stack) {
+      CrashlyticsUtil.instance.recordError(error, stack);
+    }
+  }
+
+  static Future<String?> _refreshGoogleIdToken() async {
+    // Android's lightweight flow can open an account picker. Only the Apple
+    // implementation restores a previous account without presenting UI.
+    if (kIsWeb || !(Platform.isIOS || Platform.isMacOS)) return null;
+    try {
+      await _googleReady;
       final GoogleSignInAccount? account =
-          await _googleSignIn.signInSilently(reAuthenticate: true);
-      return (await account?.authentication)?.idToken;
+          await _googleSignIn.attemptLightweightAuthentication();
+      return account?.authentication.idToken;
     } catch (_) {
       return null;
     }
   }
 
-  Future<void> _login(AnnouncementLoginType loginType) async {
+  Future<void> _login(
+    AnnouncementLoginType loginType, {
+    String? googleToken,
+    bool restore = false,
+  }) async {
+    if (_signingIn) return;
+    _signingIn = true;
+    try {
+      final String? token =
+          restore ? await _refreshGoogleIdToken() : googleToken;
+      if (!mounted || (restore && token == null)) return;
+      await _performLogin(loginType, token);
+    } finally {
+      _signingIn = false;
+    }
+  }
+
+  Future<void> _performLogin(
+    AnnouncementLoginType loginType,
+    String? googleToken,
+  ) async {
+    String? idToken = googleToken;
     final bool isNotLogin = !PreferenceUtil.instance
         .getBool(ApConstants.announcementIsLogin, false);
     if (isNotLogin) {
@@ -1183,19 +1263,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         barrierDismissible: false,
       );
     }
-    String? idToken = PreferenceUtil.instance.getBool(
-      ApConstants.announcementIsLogin,
-      false,
-    )
-        ? PreferenceUtil.instance.getStringSecurity(
-            ApConstants.announcementIdToken,
-            '',
-          )
-        : '';
-
-    log('$loginType');
-
-    ApiResult<AnnouncementLoginData>? result;
+    final ApiResult<AnnouncementLoginData> result;
 
     switch (loginType) {
       case AnnouncementLoginType.normal:
@@ -1206,31 +1274,28 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         return;
       case AnnouncementLoginType.google:
         try {
-          final bool isSignIn = await _googleSignIn.isSignedIn();
-          final GoogleSignInAccount? data = isSignIn
-              ? await _googleSignIn.signInSilently()
-              : await _googleSignIn.signIn();
-          if (data != null) {
-            final GoogleSignInAuthentication authentication =
-                await data.authentication;
-            idToken = authentication.idToken;
-            result =
-                await AnnouncementHelper.instance.googleLogin(idToken: idToken);
-          } else if (isNotLogin) {
-            if (!mounted) return;
-            Navigator.of(context, rootNavigator: true).pop();
-            return;
+          await _googleReady;
+          if (!mounted) return;
+          if (!kIsWeb && idToken == null) {
+            final GoogleSignInAccount account =
+                await _googleSignIn.authenticate();
+            idToken = account.authentication.idToken;
           }
+          if (!mounted) return;
+          if (idToken == null || idToken.isEmpty) {
+            throw StateError('Google Sign-In returned no ID token');
+          }
+          result =
+              await AnnouncementHelper.instance.googleLogin(idToken: idToken);
         } catch (e, s) {
           if (!mounted) return;
-          UiUtil.instance.showToast(
-            context,
-            context.ap.thirdPartyLoginFail,
-          );
-          CrashlyticsUtil.instance.recordError(e, s);
-          if (isNotLogin) {
-            Navigator.of(context, rootNavigator: true).pop();
+          if (isNotLogin) Navigator.of(context, rootNavigator: true).pop();
+          if (e is GoogleSignInException &&
+              e.code == GoogleSignInExceptionCode.canceled) {
+            return;
           }
+          UiUtil.instance.showToast(context, context.ap.thirdPartyLoginFail);
+          CrashlyticsUtil.instance.recordError(e, s);
           return;
         }
       case AnnouncementLoginType.apple:
@@ -1258,7 +1323,6 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         }
     }
 
-    if (result == null) return;
     if (!mounted) return;
 
     switch (result) {
@@ -1267,13 +1331,12 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         ):
         loginData = data;
         loginData!.save();
-        if (kDebugMode) log(data.key);
         if (isNotLogin) {
           Navigator.of(context, rootNavigator: true).pop();
         }
         PreferenceUtil.instance.setStringSecurity(
           ApConstants.announcementIdToken,
-          idToken!,
+          idToken,
         );
         UiUtil.instance.showToast(context, context.ap.loginSuccess);
         PreferenceUtil.instance.setBool(ApConstants.announcementIsLogin, true);
@@ -1299,7 +1362,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         UiUtil.instance.showToast(context, response.message);
         if (response.statusCode == AnnouncementHelper.notPermission &&
             loginType == AnnouncementLoginType.google) {
-          await _googleSignIn.signOut();
+          await _signOutGoogle();
         }
       case ApiFailure<AnnouncementLoginData>(
           :final DioException exception,
@@ -1313,7 +1376,7 @@ class _AnnouncementHomePageState extends State<AnnouncementHomePage>
         if (exception.type == DioExceptionType.badResponse &&
             exception.response!.statusCode == 403) {
           if (loginType == AnnouncementLoginType.google) {
-            await _googleSignIn.signOut();
+            await _signOutGoogle();
           }
         }
     }

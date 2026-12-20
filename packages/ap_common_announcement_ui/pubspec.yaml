@@ -25,7 +25,8 @@ dependencies:
   cached_network_image: ^4.1.2
   flutter_linkify: ^6.0.0
   # Third-party Login Package
-  google_sign_in: ^6.2.1
+  google_sign_in: ^7.2.0
+  google_sign_in_web: ^1.1.0
   sign_in_with_apple: ^8.2.0
 
 dev_dependencies:
