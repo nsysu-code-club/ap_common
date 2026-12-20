@@ -1,6 +1,6 @@
 # 校務通系列介面與函式共用
 
-[![](https://img.shields.io/badge/Flutter-v3.44.8-blue)](https://github.com/flutter/flutter)
+[![](https://img.shields.io/badge/Flutter-v3.47.9-blue)](https://github.com/flutter/flutter)
 [![](https://img.shields.io/pub/v/ap_common.svg?style=flat-square)](https://pub.dev/packages/ap_common/)
 [![melos](https://img.shields.io/badge/maintained%20with-melos-f700ff.svg?style=flat-square)](https://github.com/invertase/melos)
 
@@ -62,5 +62,5 @@ flowchart TD
 
 ## 套件使用要求
 
-- 此 workspace 使用 FVM 固定 Flutter `3.44.8`。
+- 此 workspace 使用 FVM 固定 Flutter `3.47.9`。
 - 建置 example 需 Flutter `3.38.4` 以上。
